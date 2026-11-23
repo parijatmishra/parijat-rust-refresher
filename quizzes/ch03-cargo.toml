@@ -1,0 +1,270 @@
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = '''
+Package `demo` contains these files:
+
+```text
+src/lib.rs
+src/main.rs
+src/bin/tool.rs
+tests/smoke.rs
+examples/demo_ex.rs
+```
+
+You run `cargo build` with no flags in the package directory. Which targets does Cargo build? Select all that apply.
+'''
+prompt.distractors = ["Integration test `smoke`", "Example `demo_ex`"]
+answer.answer = ["Library `demo`", "Binary `demo`", "Binary `tool`"]
+context = '''
+Without target flags, `cargo build` builds only the *lib* and *bin* targets, not every target in the package. Commands that need the other targets build them: `cargo test` builds tests, and `cargo run --example` builds an example.
+'''
+id = "13b2a280-4465-48d9-ba8a-a630ef0a91c5"
+
+[[questions]]
+type = "ShortAnswer"
+prompt.prompt = "A package named `demo` contains `src/bin/server/main.rs` and no `[[bin]]` sections in its manifest. What is the name of the binary Cargo builds from that file? Type only the name."
+prompt.response = "short"
+answer.answer = "server"
+context = '''
+For `src/bin/<name>/main.rs`, Cargo names the binary after the directory. The file name `main` does not name it, and only `src/main.rs` takes the package name `demo`.
+'''
+id = "fc85dfdd-839b-46ca-b55b-a65d7015a242"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = '''
+`src/lib.rs` contains:
+
+```rust
+pub fn add(a: u32, b: u32) -> u32 {
+    a + b
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn adds() {
+        assert_eq!(super::add(2, 3), 5);
+    }
+}
+```
+
+Which statement is true?
+'''
+prompt.distractors = [
+  "`cargo test` compiles `mod tests` into a separate crate that links to the library",
+  "`cargo build` compiles `mod tests` but does not run it",
+  "Only integration tests in `tests/` can use `#[cfg(test)]`",
+]
+answer.answer = "`cargo build` compiles the library without `mod tests`; `cargo test` compiles the library again, with `mod tests`, into a test executable"
+context = '''
+One target can be compiled in different ways. `#[cfg(test)]` code exists only when the crate is compiled for testing. `cargo test` recompiles the same library crate with `cfg(test)` enabled into a test harness, so the test module stays inside the library crate instead of becoming a crate of its own.
+'''
+id = "fa351f10-3ff0-40d0-94fa-e9cb7aebbbf5"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = '''
+A library package's `Cargo.toml` contains:
+
+```toml
+[lib]
+crate-type = ["rlib", "cdylib"]
+```
+
+What does `cargo build` produce for the *lib* target?
+'''
+prompt.distractors = [
+  "Two crates, one for each crate type, each producing one artifact",
+  "One artifact: Cargo uses only the first crate type in the list",
+  "One artifact that both Rust and C programs can link to",
+]
+answer.answer = "Two artifacts from one crate: a Rust library (`.rlib`) and a C-compatible dynamic library"
+context = '''
+A target usually maps to one crate and one artifact, but one crate can produce several artifacts. Here the single *lib* crate is compiled into both an `.rlib`, for Rust dependents, and a `cdylib` (`.so`, `.dylib`, or `.dll`), for C callers.
+'''
+id = "38dba812-e53c-486d-abff-3eac2c4632ad"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = "You run `cargo test` without `--release` or `--profile`. Which built-in profile does Cargo use?"
+prompt.distractors = ["`dev`", "`debug`", "`release`"]
+answer.answer = "`test`"
+context = '''
+`cargo test` uses the `test` profile. That profile inherits its settings from `dev`, and its output goes to `target/debug/`, but neither makes `dev` the profile in use. `debug` is a directory name, not a profile.
+'''
+id = "8dd19a42-e089-4d05-86d9-a8ddc771057a"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = '''
+`Cargo.toml` contains:
+
+```toml
+[dependencies]
+foobar = "0.1.12"
+```
+
+Which versions of `foobar` may Cargo select? Select all that apply.
+'''
+prompt.distractors = ["`0.1.11`", "`0.2.0`", "`1.0.0`"]
+answer.answer = ["`0.1.12`", "`0.1.40`"]
+context = '''
+A bare version is a caret requirement: `0.1.12` means `>=0.1.12, <0.2.0`. It is neither an exact pin nor "this version or anything newer". For `0.x` versions, a change in the minor number (`0.1` to `0.2`) counts as a breaking change.
+'''
+id = "1c56b155-ca95-4787-8793-55e288945865"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = '''
+A repository's `Cargo.toml` requires `foobar = "0.1.12"`, and its committed `Cargo.lock` records `foobar` `0.1.12`. Since then, `foobar` `0.1.13` has been released. A teammate clones the repository and runs `cargo build`. Which version of `foobar` does the build use?
+'''
+prompt.distractors = [
+  "`0.1.13`, the newest version that satisfies the requirement",
+  "None: Cargo fails because `Cargo.lock` is outdated",
+]
+answer.answer = "`0.1.12`, the version recorded in `Cargo.lock`"
+context = '''
+Cargo keeps the versions in `Cargo.lock` as long as they still satisfy `Cargo.toml`. A build does not upgrade dependencies; `cargo update` does, within the requirements.
+'''
+id = "fde64b7a-ee33-40b7-97c8-4ae658266ff6"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = '''
+A package's `Cargo.lock` records `foobar` `0.1.12`. You change the requirement in `Cargo.toml` to `foobar = "0.2"` and run `cargo build --locked`. What happens?
+'''
+prompt.distractors = [
+  "Cargo builds with `0.1.12`, the version in `Cargo.lock`",
+  "Cargo updates `Cargo.lock` to a `0.2.x` version and builds",
+]
+answer.answer = "Cargo fails with an error because `Cargo.lock` would need to change"
+context = '''
+`--locked` does not mean "prefer the lockfile". It means "fail if `Cargo.lock` is missing or would change". `0.1.12` does not satisfy `"0.2"`, so resolution would have to change the lockfile, and Cargo stops with an error.
+'''
+id = "a5630da3-9e65-4902-ba74-9e4ad6606f2e"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = '''
+A workspace root's `Cargo.toml` contains:
+
+```toml
+[package]
+name = "app"
+version = "0.1.0"
+edition = "2024"
+
+[workspace]
+members = ["helper"]
+```
+
+There is no `default-members`, and `app` does not depend on `helper`. You run `cargo build` in the workspace root. Which packages does Cargo build?
+'''
+prompt.distractors = [
+  "`app` and `helper`",
+  "None: Cargo requires `-p` or `--workspace` in a workspace root",
+]
+answer.answer = "Only `app`"
+context = '''
+Without `default-members`, a workspace with a root package defaults to that package. A virtual workspace (no `[package]` section) defaults to all members instead. Use `--workspace` to build all members.
+'''
+id = "eef58290-d75e-47e6-9f8f-1ff6017ce21e"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = '''
+A workspace has three members, and there is no `Cargo.lock` yet:
+
+- member A requires `rand = "0.8.0"`
+- member B requires `rand = "0.8.3"`
+- member C requires `rand = "0.7.0"`
+
+The newest `rand` releases are `0.7.3` and `0.8.5`. Which versions of `rand` does Cargo record in `Cargo.lock`?
+'''
+prompt.distractors = [
+  "Three: one for each member",
+  "One: `0.8.5`, used by all members",
+  "None: Cargo reports a conflict because the requirements are incompatible",
+]
+answer.answer = "Two: `0.8.5`, shared by A and B, and `0.7.3` for C"
+context = '''
+Cargo selects one version per semver-compatible range. Both `"0.8.0"` and `"0.8.3"` allow `0.8.5`, so A and B share it. `"0.7.0"` allows only `0.7.x`, so C gets a separate version. Incompatible requirements lead to multiple versions, not an error, and Cargo never picks two versions from the same range.
+'''
+id = "2fbe8295-d06d-4e98-b506-2dac8b4a9a09"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = '''
+`adder_lib` defines `pub fn add_some(x: u32) -> u32`. `adder_bin/Cargo.toml` contains:
+
+```toml
+[dependencies]
+adder = { path = "../adder_lib", package = "adder_lib" }
+```
+
+How does `adder_bin/src/main.rs` call `add_some`?
+'''
+prompt.distractors = [
+  "`adder_lib::add_some(x)`",
+  "Either `adder::add_some(x)` or `adder_lib::add_some(x)`",
+]
+answer.answer = "`adder::add_some(x)`"
+context = '''
+Code refers to a dependency by its key in `[dependencies]`. `package = "adder_lib"` only tells Cargo which package to use. Inside `adder_bin` the crate is named `adder`, and `adder_lib` is not in scope.
+'''
+id = "9361ecfe-bc0d-46a0-93cb-aa41330dde30"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = "A package has a `build.rs` file in its root directory and does not configure when it reruns. When does Cargo run it?"
+prompt.distractors = [
+  "Only during the first build of the package",
+  "After compiling the package, to post-process its artifacts",
+  "Each time `cargo run` starts the package's binary",
+]
+answer.answer = "Before compiling the package, and again after any file in the package changes"
+context = '''
+A build script runs at build time, before Cargo compiles the package, so it can generate code or configure linking. By default, Cargo reruns it after any file in the package changes. It never runs when the built program runs.
+'''
+id = "57017caf-70c1-4959-ad98-608e4c0c7659"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = '''
+The published `ripgrep` package requires dependency `X = "1.4"`, and its published `Cargo.lock` records `X` `1.4.0`. Since then, `X` `1.5.0` has been released. Which version of `X` does each command build with?
+'''
+prompt.distractors = [
+  "`cargo install ripgrep` uses `1.4.0`; `cargo install --locked ripgrep` uses `1.5.0`",
+  "Both commands use `1.4.0`",
+  "Both commands use `1.5.0`",
+]
+answer.answer = "`cargo install ripgrep` uses `1.5.0`; `cargo install --locked ripgrep` uses `1.4.0`"
+context = '''
+`cargo build` keeps the versions in a package's `Cargo.lock`, but `cargo install` ignores the published `Cargo.lock` by default and resolves the newest compatible versions. `--locked` makes it use the lockfile's versions, which the author tested.
+'''
+id = "c4c8e6bc-6998-4630-81ec-a8999c2a04ab"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = "Your package has one binary. How do you run it with the argument `--verbose` passed to your program rather than to Cargo?"
+prompt.distractors = [
+  "`cargo run --verbose`",
+  "`cargo run --args --verbose`",
+  "`cargo run --bin --verbose`",
+]
+answer.answer = "`cargo run -- --verbose`"
+context = '''
+`--` ends Cargo's own arguments: everything after it goes to the program. `cargo run --verbose` makes Cargo itself verbose, and `--bin` takes a binary name.
+'''
+id = "4252247d-3d06-4c78-b20a-32513d10289c"
+
+[[questions]]
+type = "ShortAnswer"
+prompt.prompt = "An executable named `cargo-lint-docs` is in a directory on your `PATH`. What command do you type to run it through Cargo, with no arguments?"
+prompt.response = "short"
+answer.answer = "cargo lint-docs"
+context = '''
+Cargo runs any executable named `cargo-<name>` on `PATH` as `cargo <name>`: drop the `cargo-` prefix and put a space after `cargo`.
+'''
+id = "e9920e51-bdbc-427b-b750-96b83fa137ab"

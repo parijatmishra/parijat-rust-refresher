@@ -8,8 +8,8 @@
 
 - [Installation](ch01-installation.md)
 - [Hello, World!](ch02-hello-world.md)
-- [Packages, Crates and Modules](ch03-packages-crates-and-modules.md)
-- [Release Profiles](ch04-release-profiles.md)
+- [Rust Build System](ch03-cargo.md)
+- [Modules and Privacy](ch04-modules.md)
 - [Documentation](ch05-documentation.md)
 - [Testing](ch06-testing.md)
 - [Debugging](ch07-debugging.md)
