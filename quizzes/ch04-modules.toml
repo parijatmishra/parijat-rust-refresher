@@ -1,0 +1,358 @@
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = '''
+`src/lib.rs` contains `mod network;`, and `src/network.rs` contains `mod server;`. In which files may the compiler look for the code of module `server`? Select all that apply.
+'''
+prompt.distractors = ["`src/server.rs`", "`src/server/mod.rs`"]
+answer.answer = ["`src/network/server.rs`", "`src/network/server/mod.rs`"]
+context = '''
+A submodule's file lives in a directory named after its parent module: `src/network/server.rs` or `src/network/server/mod.rs`. Only modules declared in the crate root map directly to files in `src/`.
+'''
+id = "eb4974a1-f986-4dbc-bd16-245552baecb7"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = '''
+In library package `demo`, `src/utils.rs` contains `pub fn helper() {}`. `src/lib.rs` contains no `mod` declarations, only:
+
+```rust
+pub fn run() {
+    crate::utils::helper();
+}
+```
+
+What does `cargo build` do?
+'''
+prompt.distractors = [
+  "Builds: Cargo compiles every `.rs` file in `src/` as a module of the crate",
+  "Fails, but adding `use crate::utils;` to `src/lib.rs` makes it build",
+]
+answer.answer = "Fails: no `mod utils;` declares the module, so `src/utils.rs` is not part of the crate"
+context = '''
+The compiler reads only the crate root and the files that `mod` declarations lead to. A file without a `mod` declaration is ignored. `use` only creates shortcuts to modules that already exist; it does not declare them.
+'''
+id = "3ca2d3eb-f012-4d28-bd67-455723b6e2bc"
+
+[[questions]]
+type = "Tracing"
+prompt.program = '''
+mod kitchen {
+    fn cook() {
+        println!("function");
+    }
+    pub fn run() {
+        let cook = || println!("closure");
+        cook();
+        self::cook();
+    }
+}
+
+fn main() {
+    kitchen::run();
+}
+'''
+answer.doesCompile = true
+answer.stdout = '''
+closure
+function
+'''
+context = '''
+The local closure `cook` shadows the function `cook`, so `cook()` calls the closure. A path that starts with `self::` looks up items of the current module, so `self::cook()` calls the function.
+'''
+id = "0b864896-018c-42ca-8059-60fcdce048d4"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = '''
+Consider this program:
+
+```rust
+mod shapes {
+    pub mod circle {
+        pub fn area() {
+            println!("circle");
+        }
+    }
+    pub mod square {
+        pub fn area() {
+            println!("square");
+        }
+    }
+}
+
+use crate::shapes::circle::area;
+use crate::shapes::square::area as square_area;
+
+fn main() {
+    area();
+    square_area();
+}
+```
+
+You run it as written, then remove `as square_area` from the second import and change the call `square_area()` to `area()`. What happens in each version?
+'''
+prompt.distractors = [
+  "As written: prints `circle` then `square`. After the change: prints `square` twice because the second import replaces the first",
+  "As written: prints `circle` then `square`. After the change: prints `circle` twice because the first import takes priority",
+  "Both versions fail to compile because the two functions have the same name in their original modules",
+]
+answer.answer = "As written: prints `circle` then `square`. After the change: fails to compile because both imports introduce `area` into the same scope"
+context = '''
+`as square_area` gives the second shortcut a different name in this scope; both functions keep their names inside their own modules. Without the alias, both imports introduce `area`, which is a compile error: neither import replaces the other or takes priority.
+'''
+id = "7a268367-3b99-4fbe-9717-ce26d1896d4f"
+
+[[questions]]
+type = "Tracing"
+prompt.program = '''
+mod kitchen {
+    pub fn cook() {
+        println!("cook");
+    }
+}
+
+use crate::kitchen::cook;
+
+mod waiter {
+    pub fn serve() {
+        cook();
+    }
+}
+
+fn main() {
+    waiter::serve();
+}
+'''
+answer.doesCompile = false
+answer.lineNumber = 11
+context = '''
+A `use` shortcut exists only in the scope that declares it, here the crate root. Module `waiter` is a separate scope, so `cook` is not found there. Write `super::cook()` or add the `use` inside `waiter`.
+'''
+id = "3d4de207-f9c5-4ec1-a7ab-97cf5d7c5dd0"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = '''
+At the crate root, module `shapes` contains only public submodules `circle` and `square`; `circle` contains a public function `area`. Module `app` is a sibling of `shapes` and initially has no imports.
+
+Consider these alternative imports inside `app`, one at a time:
+
+```rust
+// A
+use crate::shapes::{self, circle::area};
+
+// B
+use crate::shapes::*;
+```
+
+Which statements describe the names each import adds to the scope of `app`? Select all that apply.
+'''
+prompt.distractors = [
+  "Import A introduces `shapes`, `circle`, and `area`, but not `square`",
+  "Import B introduces `shapes`, `circle`, and `square`, but not `area`",
+  "Import B introduces `circle`, `square`, and `area`, but not `shapes`",
+]
+answer.answer = [
+  "Import A introduces `shapes` and `area`, but not `circle` or `square`",
+  "Import B introduces `circle` and `square`, but not `shapes` or `area`",
+]
+context = '''
+In A, `self` imports `shapes` itself, and `circle::area` imports only `area`, not the intermediate module `circle`. In B, `*` imports the visible items directly inside `shapes`: `circle` and `square`. It imports neither `shapes` itself nor items nested inside those submodules.
+'''
+id = "3cf93946-3f74-4e6a-aa64-8f764acd0df9"
+
+[[questions]]
+type = "Tracing"
+prompt.program = '''
+mod kitchen {
+    pub fn cook() {
+        prep();
+        println!("cooked");
+    }
+    fn prep() {
+        println!("prepped");
+    }
+}
+
+fn main() {
+    kitchen::cook();
+    kitchen::prep();
+}
+'''
+answer.doesCompile = false
+answer.lineNumber = 13
+context = '''
+`prep` is private, so only `kitchen` and its descendants can use it. The call inside `cook` is allowed because both functions are in `kitchen`. `main` can call the public `kitchen::cook`, but it is in the parent module and cannot call `kitchen::prep` directly.
+'''
+id = "5dc70ed0-59c6-41ed-8a57-dd8b59e5e1af"
+
+[[questions]]
+type = "Tracing"
+prompt.program = '''
+mod outer {
+    mod inner {
+        pub fn hello() {
+            println!("hello");
+        }
+    }
+}
+
+fn main() {
+    outer::inner::hello();
+}
+'''
+answer.doesCompile = false
+answer.lineNumber = 10
+context = '''
+A public item is reachable only if every module on the path is visible too. `hello` is `pub`, but `inner` is private to `outer`, so `main` cannot name `outer::inner`.
+'''
+id = "ee0d146c-4873-4e22-ae46-7c40c94c1fd8"
+
+[[questions]]
+type = "Tracing"
+prompt.program = '''
+mod kitchen {
+    fn secret() {
+        println!("secret recipe");
+    }
+    pub mod chef {
+        pub fn cook() {
+            super::secret();
+        }
+    }
+}
+
+fn main() {
+    kitchen::chef::cook();
+}
+'''
+answer.doesCompile = true
+answer.stdout = "secret recipe"
+context = '''
+Privacy blocks only parents and other outside code. A private item is visible in its own module and in all descendants, so `kitchen::chef` can call the private `kitchen::secret`.
+'''
+id = "67db6f80-47b9-4652-82db-e123c1557350"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = '''
+Library crate `shop` declares, in its crate root:
+
+```rust
+mod kitchen {
+    pub fn cook() {}
+}
+```
+
+You change `mod kitchen` to `pub mod kitchen`. Which code gains the ability to call `kitchen::cook`?
+'''
+prompt.distractors = [
+  "Functions in the crate root of `shop`",
+  "Functions in other top-level modules of `shop`",
+  "Functions in submodules of `kitchen`",
+]
+answer.answer = "Only code in other crates that depend on `shop`"
+context = '''
+A private module is visible throughout the module that declares it. `kitchen` is declared in the crate root, so all of `shop` can already use `kitchen` and its `pub` items. Making a top-level module `pub` changes access only for other crates.
+'''
+id = "868c2e14-d6e5-43a4-8990-f1d89d79741b"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = '''
+Library crate `shop` contains:
+
+```rust
+pub mod serving {
+    pub(crate) fn serve() {}
+}
+```
+
+Which code can call `serve`? Select all that apply.
+'''
+prompt.distractors = [
+  "A function in crate `app`, which depends on `shop`, using `shop::serving::serve()`",
+  "No code outside module `serving`",
+]
+answer.answer = [
+  "A function in the crate root of `shop`, using `serving::serve()`",
+  "A function in another module of `shop`, using `crate::serving::serve()`",
+]
+context = '''
+`pub(crate)` makes an item public within its own crate only: any code in `shop` can call it, but other crates cannot, even through public modules. Only `pub` lets other crates use an item.
+'''
+id = "c6373084-afad-4d06-b42f-728c260e0597"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = '''
+Library crate `shop` contains:
+
+```rust
+mod back_of_house {
+    pub fn special() {}
+}
+
+pub use back_of_house::special;
+```
+
+Crate `app` depends on `shop`. Which path can `app` use to call `special`?
+'''
+prompt.distractors = [
+  "Only `shop::back_of_house::special()`",
+  "Either `shop::special()` or `shop::back_of_house::special()`",
+  "No path: `shop` fails to compile because it re-exports an item from a private module",
+]
+answer.answer = "Only `shop::special()`"
+context = '''
+`pub use` re-exports `special` at the crate root, so other crates see it as `shop::special`. The module `back_of_house` stays private, so a path through it does not compile outside `shop`.
+'''
+id = "8392f77c-9f10-409d-8f8e-2a29184e3825"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = '''
+A binary crate contains:
+
+```rust
+mod menu {
+    pub struct Breakfast {
+        pub toast: String,
+        fruit: String,
+    }
+    pub enum Size {
+        Small,
+        Large,
+    }
+    pub fn breakfast(toast: &str) -> Breakfast {
+        Breakfast { toast: String::from(toast), fruit: String::from("peaches") }
+    }
+}
+
+fn main() {
+    let b = menu::breakfast("rye");
+    // A: let s = menu::Size::Large;
+    // B: println!("{}", b.toast);
+    // C: println!("{}", b.fruit);
+    // D: let c = menu::Breakfast { toast: String::from("rye"), fruit: String::from("fig") };
+}
+```
+
+You uncomment one of the lines `A` to `D` at a time. Which of them compile? Select all that apply.
+'''
+prompt.distractors = ["`C`", "`D`"]
+answer.answer = ["`A`", "`B`"]
+context = '''
+A `pub` struct's fields remain private unless each is marked `pub`. Code outside `menu` can read `toast` but not `fruit`, and it cannot build a `Breakfast` with a struct literal, because that requires naming every field. A `pub` enum's variants are all public.
+'''
+id = "16fc576c-ee64-4c92-a23b-cc1054d0f012"
+
+[[questions]]
+type = "ShortAnswer"
+prompt.prompt = "Package `my-utils` has a library crate with `pub fn parse()`. Another package depends on it. In the dependent's Rust code, what crate name starts the path `<name>::parse()`? Type only the name."
+prompt.response = "short"
+answer.answer = "my_utils"
+context = '''
+Rust identifiers cannot contain hyphens, so Rust code names the crate with each hyphen replaced by an underscore: `my_utils`.
+'''
+id = "db4a0b1f-b33b-4c62-a689-c025891b9ded"
