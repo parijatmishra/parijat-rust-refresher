@@ -1,33 +1,47 @@
 # Modules
 
-Rust crates crates contain a number of identifiers, naming constants, static variables, functions, types, traits and methods. Programmers like to group identifiers in hierarchical namespaces, and to make some identifiers private within the namespace or the crate. A Rust module provides means for doing this.
+Rust crates contain many identifiers that name constants, static variables, functions, types, traits, and methods. Programmers like to group identifiers in hierarchical namespaces, and to make some identifiers private within the namespace or the crate. Rust modules provide both.
 
-## Cheatsheet
+## Cheat sheet
 
 1. When compiling a crate, the compiler starts with a crate *root* file (usually `src/lib.rs` for a library crate, and `src/main.rs` for a binary crate)
-2. In the crate root file, one can declare a module `foo` with `mod foo;`. The compiler will look for the module's code in these places:
-  - inline, within curly brackets replacing the semi-colon immediately following `mod foo`. That is: `mod foo { /* module code */ }`
-  - in the file `src/foo.rs`.
-  - in the file `src/foo/mod.rs`
-3. In the module `foo`, one can declare a sub-module `bar` with `mod bar;`. The compiler will look for the sub-module's code:
-  - inline, within curly braces replacing the semi-colon immediately following `mod bar`.
-  - in the file `src/foo/bar.rs`
-  - in the file `src/foo/bar/mod.rs`
-4. One can refer to code in a module from anywhere within the same crate using paths. Suppose `mod bar` has a type `Baz`. Then, code elsewhere in the crate can refer to it using:
-  - the absolute path `crate::foo::bar::Baz`
-  - a relative path, using the keywords `super` if needed.
-5. Within a scope, the `use` and `as` keywords creates shortcuts to items. For e.g., in a scope, `use crate::foo::bar::Baz` allows referring to just `Baz`, and `use crate::foo::bar::Baz as Zab` allows referring to `Zab`.
-  - `use crate::foo::*` creates shortcuts to all items in `foo`.
-  - `use crate::foo::{self, bar::Baz}` creates shortcuts to `foo` and to `Baz`.
-6. Code within a module is "private" from its parent modules by default. A path or shortcut to an item will fail to compile unless that item and the path to it has been made public.
-  - The keyword `pub` makes an item "public": reusable outside its module and even by other crates.
-  - The keyword `pub(crate)` makes an item public to other code in the same crate.
+2. In the crate root file, you can declare a module `foo` with `mod foo;`. The compiler looks for the module's code in these places:
+   - inline, in curly brackets in place of the semicolon: `mod foo { /* module code */ }`
+   - in the file `src/foo.rs`
+   - in the file `src/foo/mod.rs`
+3. In the module `foo`, you can declare a submodule `bar` with `mod bar;`. The compiler looks for the submodule's code:
+   - inline, in curly brackets in place of the semicolon after `mod bar`
+   - in the file `src/foo/bar.rs`
+   - in the file `src/foo/bar/mod.rs`
+4. You can refer to code in a module from anywhere within the same crate using paths. Suppose module `bar` defines a type `Baz`. Then code elsewhere in the crate can refer to it using:
+   - the absolute path `crate::foo::bar::Baz`
+   - a relative path, starting with `self` or `super` if needed
+5. Within a scope, the `use` and `as` keywords create shortcuts to items. For example, in a scope, `use crate::foo::bar::Baz` lets you write `Baz`, and `use crate::foo::bar::Baz as Zab` lets you refer to it as `Zab`.
+   - `use crate::foo::*` creates shortcuts to all items in `foo` visible from that scope
+   - `use crate::foo::{self, bar::Baz}` creates shortcuts to `foo` and to `Baz`
+6. Items in a module are *private* by default: parent modules cannot use them. A path or shortcut to an item fails to compile unless that item and the path to it have been made public.
+   - The keyword `pub` makes an item *public*: usable outside its module and even by other crates
+   - The keyword `pub(crate)` makes an item public to other code in the same crate
 
 ## Example
 
-Consider a crate with the code:
+> [!NOTE]
+> If a Rust crate has a name containing a hyphen (e.g., 'ch04-modules'), in Rust code we must replace the hyphens with underscores (e.g., 'ch04_modules').
+
+Consider the library crate `ch04_modules`:
+
+File: *ch04-modules/src/lib.rs*
 
 ```rust
 {{#include ../examples/ch04-modules/src/lib.rs}}
 # fn main() {}
 ```
+
+Notes:
+
+1. `eat_at_restaurant` can call `seat_at_table` using both an absolute and a relative path; `fix_incorrect_order` can call `serve_order` using a relative path starting with `super::`.
+2. `seat_at_table` can call the private `add_to_waitlist` because both are in the same module. Code outside `front_of_house::hosting` cannot call `add_to_waitlist`. `fix_incorrect_order` can call `front_of_house::serving::serve_order` because the latter is declared `pub(crate)`.
+3. In `fix_incorrect_order`, a local closure `cook_order` shadows the function of the same name, so `self::cook_order()` names the function.
+4. The declaration `pub use back_of_house::{Breakfast, current_breakfast}` (a) lets `eat_at_restaurant` refer to `Breakfast` and `current_breakfast` directly, and (b) with the extra `pub`, lets external crates use them as if they were declared at the top of the crate, and even though `back_of_house` is private.
+5. The struct `Breakfast` is pub, but even then by default, all its fields are private. We have declared the `toast` field to be public, so external code can refer to it; its other field remains private. In contrast, declaring an enum makes all its variants public.
+

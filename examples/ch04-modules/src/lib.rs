@@ -5,7 +5,7 @@ pub mod front_of_house {
             add_to_waitlist();
         }
         fn add_to_waitlist() {}
-        pub fn take_order(breakfast: super::super::back_of_house::Breakfast) {}
+        pub fn take_order(breakfast: crate::back_of_house::Breakfast) {}
     }
     pub mod serving {
         pub(crate) fn serve_order() {}
@@ -19,8 +19,9 @@ mod back_of_house {
     }
     fn cook_order() {}
     fn fix_incorrect_order() {
-        cook_order();
-        self::cook_order();
+        // local closure shadows module function
+        let cook_order = || println!("Cooking...");
+        self::cook_order(); // calls back_of_house::cook_order
         super::front_of_house::serving::serve_order();
     }
     pub fn current_breakfast(toast: &str) -> Breakfast {
@@ -32,11 +33,14 @@ mod back_of_house {
 }
 pub use back_of_house::{Breakfast, current_breakfast};
 fn eat_at_restaurant() {
-    let mut breakfast = current_breakfast("wholemeal");
-    breakfast.toast = String::from("wheat");
-
+    // Absolute path
     crate::front_of_house::hosting::seat_at_table();
+    // Relative path
     front_of_house::hosting::seat_at_table();
+    // crate::front_of_house::hosting::add_to_waitlist(); // ERROR
 
+    let mut breakfast: Breakfast = current_breakfast("wholemeal");
+    breakfast.toast = String::from("wheat");
+    // breakfast.seasonal_fruits = String::from("apples"); // ERROR
     front_of_house::hosting::take_order(breakfast);
 }

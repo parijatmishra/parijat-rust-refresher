@@ -3,7 +3,7 @@
 version = 4
 
 [[package]]
-name = "modules-demo"
+name = "ch04-modules"
 version = "0.1.0"
 
 [[package]]
