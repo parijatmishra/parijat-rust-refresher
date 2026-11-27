@@ -1,0 +1,97 @@
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = '''
+A private helper function in `src/parser.rs` needs a direct test. Where does the test go?
+'''
+prompt.distractors = [
+  "`tests/parser.rs`: integration tests exercise the whole crate",
+  "A doc comment on the helper: doc tests document and verify it",
+]
+answer.answer = "A `#[cfg(test)] mod tests` in `src/parser.rs`"
+context = '''
+Unit tests live in the same file as the code, so they can reach private items. Integration tests in `tests/` and doc tests compile as separate crates and see only the public API.
+'''
+id = "25d98503-1568-481e-aa75-46baaffd413f"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = '''
+Which kinds of tests does plain `cargo test` run?
+'''
+prompt.distractors = [
+  "Unit and integration tests only",
+  "Unit tests only",
+  "Unit, integration, and doc tests, plus benchmarks",
+]
+answer.answer = "Unit, integration, and doc tests"
+context = '''
+`cargo test` runs doc tests too, as the last phase. Use `--lib`, `--test <name>`, or `--doc` to narrow the run. Benchmarks are not part of `cargo test`; they need separate nightly tooling.
+'''
+id = "df7f1f69-744f-4113-9139-fceff08590f8"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = '''
+Which command runs only the integration tests in `tests/api.rs`?
+'''
+prompt.distractors = [
+  "cargo test api",
+  "cargo test --test tests/api.rs",
+  "cargo test --lib api",
+]
+answer.answer = "cargo test --test api"
+context = '''
+`--test` takes the target name, which is the file stem, not the path. A bare argument such as `cargo test api` filters tests by name across every target instead of selecting one file, and `--lib` selects unit tests.
+'''
+id = "40509cf9-735d-453e-a615-9ba76b2d07cc"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = '''
+Your tests pass, but you want to see their `println!` output. Which command shows it?
+'''
+prompt.distractors = [
+  "cargo test --nocapture",
+  "cargo test --verbose",
+]
+answer.answer = "cargo test -- --nocapture"
+context = '''
+The harness, not Cargo, captures output, so `--nocapture` must follow `--`, which separates harness flags from Cargo flags. `--verbose` makes Cargo itself chatty; it does not change output capture. Failing tests always show their output.
+'''
+id = "5f200d94-2044-4ed2-bbd3-ce77691744a3"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = '''
+You add shared helper functions in `tests/common.rs`. What happens on `cargo test`?
+'''
+prompt.distractors = [
+  "The other test files import the helpers automatically",
+  "Cargo ignores the file because it contains no `#[test]` functions",
+]
+answer.answer = "It builds as its own empty test target; move it to `tests/common/mod.rs`"
+context = '''
+Cargo treats every `.rs` file directly in `tests/` as a test target, so `tests/common.rs` appears in the output as a target with zero tests. Files in subdirectories join a test binary only when it declares them with `mod`, so `tests/common/mod.rs` never becomes a target.
+'''
+id = "3db06c4f-600d-4744-a518-b04150aa4a63"
+
+[[questions]]
+type = "Tracing"
+prompt.program = '''
+fn main() {
+    println!("main");
+}
+
+#[test]
+fn a_test() {
+    println!("test");
+}
+'''
+answer.doesCompile = true
+answer.stdout = '''
+main
+'''
+context = '''
+The program compiles, and only `main` runs: `#[test]` marks a function for the test harness, which `cargo test` builds with `rustc --test`. A normal build has no harness, so the test function never executes.
+'''
+id = "984bac02-f584-414f-b34a-4e226bc6e238"
