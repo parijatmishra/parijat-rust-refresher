@@ -1,9 +1,7 @@
 [workspace]
 resolver = "3"
 # Add or remove example packages (directories under examples/) here.
-members = [
-    "ownership-demo",
-]
+members = ["ch04-modules", "ownership-demo"]
 
 [workspace.package]
 edition = "2024"

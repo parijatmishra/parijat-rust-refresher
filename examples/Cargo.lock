@@ -3,5 +3,9 @@
 version = 4
 
 [[package]]
+name = "modules-demo"
+version = "0.1.0"
+
+[[package]]
 name = "ownership-demo"
 version = "0.1.0"
