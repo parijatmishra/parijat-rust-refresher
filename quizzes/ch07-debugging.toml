@@ -1,0 +1,64 @@
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = '''
+A command-line tool writes its results to stdout so that users can pipe them into files. A warning about skipped input should go to…
+'''
+prompt.distractors = [
+  "println!(\"warning: input skipped\")",
+  "format!(\"warning: input skipped\")",
+]
+answer.answer = "eprintln!(\"warning: input skipped\")"
+context = '''
+Diagnostics belong on stderr so they appear on the terminal even when stdout is redirected into a pipe or file. `format!` only builds a `String`; it prints nothing.
+'''
+id = "574d803f-a1c4-42b9-8825-85acf9a87bab"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = '''
+What happens when this program is compiled and run?
+
+```rust
+struct Token(u32);
+
+fn main() {
+    assert_eq!(Token(1), Token(2));
+}
+```
+'''
+prompt.distractors = [
+  "It compiles, then panics at run time because the two values differ",
+  "It compiles, prints an error at run time, and exits with code 1",
+]
+answer.answer = "It fails to compile: `Token` implements neither `Debug` nor `PartialEq`"
+context = '''
+`assert_eq!` compares its operands with `PartialEq` and prints both values with `Debug` on failure, so both traits must exist at compile time. Deriving them (`#[derive(Debug, PartialEq)]`) would turn this into a run-time panic.
+'''
+id = "6407c9c1-5741-4e5b-8241-526936d6fb6f"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = '''
+You derived `Debug` on a struct and want each field on its own line when printing it. Which format specifier do you use?
+'''
+prompt.distractors = ["{:?}", "{}"]
+answer.answer = "{:#?}"
+context = '''
+`{:?}` prints `Debug` output compactly on one line; adding `#` (`{:#?}`) pretty-prints it with one field per line. `{}` uses the `Display` trait, not `Debug`.
+'''
+id = "006d1fbc-c56c-4f94-88a7-e5958289050f"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = '''
+A test calls `dbg!` on its input and then passes. What does `cargo test` show?
+'''
+prompt.distractors = [
+  "The `dbg!` output, because `dbg!` writes to stderr",
+  "Nothing: `dbg!` is disabled in test builds",
+]
+answer.answer = "Only the test summary; the `dbg!` output is captured and hidden"
+context = '''
+The test harness captures stdout and stderr of every test, so `dbg!` output is hidden when the test passes and printed with the failure report when it fails. `cargo test -- --nocapture` shows output of passing tests too.
+'''
+id = "1091f011-f558-4433-a685-965329917419"
