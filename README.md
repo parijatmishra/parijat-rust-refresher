@@ -55,10 +55,10 @@ To preview while writing, run `mdbook serve --open`: it rebuilds and reloads on 
 | `book.toml`                    | mdBook configuration: source directory, output directory, Rust edition for `mdbook test`, quiz preprocessor.                                                       |
 | `rust-toolchain.toml`          | Selects the `stable` Rust toolchain.                                                                                                                               |
 | `.shellcheckrc`                | ShellCheck configuration, used by `scripts/lint_scripts.sh` and editor integrations.                                                                               |
-| `src/`                         | Book source. `SUMMARY.md` defines the table of contents; one Markdown file per lesson and `syntax-to-concept.md`.                               |
+| `src/`                         | Book source. `SUMMARY.md` defines the table of contents; one Markdown file per lesson and `syntax-to-concept.md`.                                                  |
 | `diagrams/`                    | Graphviz DOT sources for the book’s diagrams.                                                                                                                      |
 | `src/diagrams/`                | SVGs rendered from `diagrams/` by `scripts/build_book.sh` (ignored by Git). Lessons link to `diagrams/<stem>.svg`.                                                 |
-| `quizzes/`                     | `mdbook-quiz` TOML files.                                                                                                          |
+| `quizzes/`                     | `mdbook-quiz` TOML files.                                                                                                                                          |
 | `examples/`                    | Cargo workspace of example packages included in lessons. Add/remove packages in `members` of `examples/Cargo.toml`; `examples/Cargo.lock` is the shared lock file. |
 | `examples/<package>/expected/` | Expected stdout (and optionally exit status) of each binary in the package. See [Expected output](#expected-output).                                               |
 | `scripts/`                     | Build and check scripts (see [Build and check](#build-and-check)).                                                                                                 |
@@ -73,7 +73,7 @@ Lessons include code from the `examples/` workspace. To add a package:
 2. Run `cargo build --manifest-path examples/Cargo.toml` to update `examples/Cargo.lock`. The scripts pass `--locked`, so they never update it. Repeat after changing dependencies.
 3. If a binary should exit with a non-zero status (for example, a demo that panics exits with `101`), write that number to `examples/my-demo/expected/<binary>.status`.
 4. Run `scripts/update_example_outputs.sh` to create `examples/my-demo/expected/<binary>.stdout`, and check its content.
-5. Include the code in a lesson (see below), and its output with `{{#include ../examples/my-demo/expected/my-demo.stdout}}` in a ` ```text ` block.
+5. Include the code in a lesson (see below), and its output with `{{#include ../examples/my-demo/expected/my-demo.stdout}}` in a ` ```rust ` block.
 6. Run `scripts/check_examples.sh` and `scripts/build_book.sh`. Commit the package (including `expected/`), `examples/Cargo.toml`, and `examples/Cargo.lock` together.
 
 To remove a package: delete its directory, its entry in `members`, and its `{{#include}}` lines, then repeat step 2.
@@ -96,6 +96,7 @@ Wrap `{{#include ../examples/my-demo/src/main.rs}}` in a plain ` ```rust ` block
 - **One version per crate.** Use the same (current) version of an external crate in every package. A code block cannot name a crate that the `examples/` build contains more than once; see [Duplicate crates](#duplicate-crates).
 - **Dev profile only.** All code in `examples/` and every ` ```rust ` block is built with the dev profile: debug assertions and overflow checks are on. To show release-only behavior (such as integer overflow wrapping), write the block inline with ` ```rust,ignore ` (or ` ```rust,should_panic ` to show the dev-profile panic), and paste the release output into the lesson by hand; no script reproduces it.
 - **Single-file binaries.** `mdbook test` compiles the included text on its own, so an included `main.rs` cannot use `mod foo;` from another file.
+- **Libraries need a hidden `main`.** `rustdoc` wraps a block without `fn main` in `fn main() { … }`, so an included `lib.rs` lands inside a function body. Paths through the crate root (`crate::foo`, `super::foo` from a top-level module) then fail with `E0433` ("could not find `foo` in the crate root"), although `cargo build` and `check_examples.sh` pass. Fix: add the hidden line `# fn main() {}` after the `{{#include}}` line, inside the block.
 
 ### How `build_book.sh` tests code blocks
 
