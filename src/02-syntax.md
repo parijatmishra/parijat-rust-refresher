@@ -1,7 +1,21 @@
-# Syntax-to-concept index
+# Index
 
-Use browser Find (⌘F or Ctrl+F) for literal symbols such as `&`. Match the context as well as the symbol.
+## Syntax
 
 | Syntax | Concept |
 | --- | --- |
-| `&expr` (e.g. `&owned`) | [Shared borrow](ownership.md) |
+| `*` | (`use std::io::*`) [Modules and Privacy](ch04-modules.md) |
+| `as` | (`use foo as bar`) [Modules and Privacy](ch04-modules.md) |
+| `pub` | (`pub fn ...`) [Modules and Privacy](ch04-modules.md) |
+| `use` | (`use std::io::Result`) [Modules and Privacy](ch04-modules.md) |
+
+## Operators
+
+## Attributes
+
+| Syntax | Concept |
+| --- | --- |
+| `#[...]` | [Attributes](ch08-attributes.md) |
+| `#[cfg(test)]` | [Testing](ch06-testing.md) |
+| `#[test]` | [Testing](ch06-testing.md) |
+| `#[ignore]` | [Testing](ch06-testing.md) |
