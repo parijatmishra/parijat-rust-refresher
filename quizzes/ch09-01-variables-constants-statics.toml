@@ -1,0 +1,131 @@
+[[questions]]
+type = "Tracing"
+prompt.program = '''
+fn main() {
+    let x = 1;
+    let r = &x;
+    let x = x + 10;
+    {
+        let x = x * 2;
+        println!("{x}");
+    }
+    println!("{x} {r}");
+}
+'''
+answer.doesCompile = true
+answer.stdout = '''
+22
+11 1
+'''
+context = '''
+Each `let x` creates a new variable; it does not overwrite the old one. The inner `x` (22) is hidden again at the closing brace, so the outer `x` is still 11. `r` refers to the first `x`, which still exists and still holds 1.
+'''
+id = "884e2be6-a9e9-4a1f-9188-3c3d6cd8735b"
+
+[[questions]]
+type = "Tracing"
+prompt.program = '''
+fn main() {
+    let mut n = 5;
+    n += 1;
+    n = "six";
+    println!("{n}");
+}
+'''
+answer.doesCompile = false
+answer.lineNumber = 4
+context = '''
+`mut` allows assigning a new value, not a value of a new type: `n` is an integer, so `"six"` is a type mismatch (E0308). To reuse the name for a value of another type, shadow it: `let n = "six";`.
+'''
+id = "58514cb8-5ff3-4f1a-b3a9-62640bcda9f7"
+
+[[questions]]
+type = "Tracing"
+prompt.program = '''
+fn main() {
+    let label;
+    let n = 7;
+    if n % 2 == 0 {
+        label = "even";
+    } else {
+        label = "odd";
+    }
+    println!("{label}");
+}
+'''
+answer.doesCompile = true
+answer.stdout = "odd"
+context = '''
+An immutable variable may be declared first and initialized later, as long as it is assigned exactly once on every path before use. The two assignments are on different branches, so each run assigns `label` once.
+'''
+id = "fd532a73-2f24-4f1c-941b-032f200bdb22"
+
+[[questions]]
+type = "Tracing"
+prompt.program = '''
+fn main() {
+    let (mut a, b) = (1, 2);
+    a += b;
+    b += a;
+    println!("{a} {b}");
+}
+'''
+answer.doesCompile = false
+answer.lineNumber = 4
+context = '''
+`mut` belongs to each name in a pattern, not to the whole `let`. Only `a` is mutable; `b += a` assigns to the immutable `b` (E0384). Write `let (mut a, mut b) = (1, 2);` to make both mutable.
+'''
+id = "7c351a23-ac9c-4f53-b536-c0b13c2e3a0d"
+
+[[questions]]
+type = "Tracing"
+prompt.program = '''
+const C: [i32; 2] = [0, 0];
+static mut S: [i32; 2] = [0, 0];
+
+fn main() {
+    C[0] = 1;
+    unsafe { S[0] = 1; }
+    let s = unsafe { S[0] };
+    println!("{} {}", C[0], s);
+}
+'''
+answer.doesCompile = true
+answer.stdout = "0 1"
+context = '''
+A `const` has no place in memory: `C[0] = 1` assigns to a temporary copy of `[0, 0]`, which is then thrown away, and `C[0]` reads a fresh copy. The compiler only warns. A `static` is one place, so the write to `S[0]` is still there when it is read back. Reading and writing a `static mut` need `unsafe`.
+'''
+id = "6f379c9b-6eca-4bb2-a5d3-561f50041291"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = '''
+Which declarations compile at module level, outside any function? Assume `use std::cell::Cell;` is in scope. Select all that apply.
+'''
+prompt.distractors = [
+  "`let limit = 10;`",
+  "`const LIMIT = 10;`",
+  "`const GREETING: String = String::from(\"hi\");`",
+  "`static COUNT: Cell<u32> = Cell::new(0);`",
+]
+answer.answer = [
+  "`const MAX: u32 = 10 * 10;`",
+  "`static NAME: &str = \"rust\";`",
+]
+context = '''
+`let` is allowed only inside functions. `const` and `static` need a type annotation and an initializer the compiler can evaluate: `10 * 10` qualifies, but `String::from` is not a `const fn`. A `static` must also be safe to share between threads (`Sync`), which `Cell` is not.
+'''
+id = "9ea853f4-96fa-4632-b25a-8403ef364fa1"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = "Which statement about `const` and `static` is true?"
+prompt.distractors = [
+  "A `const` has one fixed address; a `static` is copied into each use",
+  "`const` and `static` initializers may call any function, because they run before `main`",
+]
+answer.answer = "Every use of a `static` refers to one address; a `const` may be copied into each use"
+context = '''
+A `static` names one place in memory that lives for the whole program. A `const` names a value, which the compiler pastes in wherever it is used. Both initializers are evaluated at compile time, so they may call only `const fn`s; nothing runs before `main`.
+'''
+id = "d178304e-7bad-4bb6-9fb7-fb6e533a4deb"

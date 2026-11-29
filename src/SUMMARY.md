@@ -18,6 +18,11 @@
 # Language
 
 - [Basics](ch09-basics.md)
+  - [Variables, Constants, and Statics](ch09-01-variables-constants-statics.md)
+  - [Data Types](ch09-02-data-types.md)
+  - [Operators](ch09-03-operators.md)
+  - [Functions](ch09-04-functions.md)
+  - [Control Flow](ch09-05-control-flow.md)
 - [Ownership](ch10-ownership.md)
 - [Structs](ch11-structs.md)
 - [Enums](ch12-enums.md)
