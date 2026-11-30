@@ -6,8 +6,9 @@
 # Pinned tools: <tool> '<phrase its `--version` output must contain, as whole words>'.
 # mdbook: build_book.sh relies on `mdbook test` running `rustdoc` from PATH; recheck on upgrade.
 TOOL_VERSIONS=(
-    mdbook      'mdbook v0.5.4'
-    mdbook-quiz 'mdbook-quiz 0.5.0'
+    mdbook            'mdbook v0.5.4'
+    mdbook-quiz       'mdbook-quiz 0.5.0'
+    mdbook-linkcheck2 'mdbook-linkcheck2 0.13.0'
 )
 # Tools that must be present, any version.
 REQUIRED_TOOLS=(rustup cargo dot shellcheck jq git)

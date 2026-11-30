@@ -12,6 +12,9 @@ edition = "2024"
 [output.html.playground]
 runnable = false
 
+[output.linkcheck2]
+follow-web-links = false
+
 [preprocessor.quiz]
 fullscreen = true
 cache-answers = false

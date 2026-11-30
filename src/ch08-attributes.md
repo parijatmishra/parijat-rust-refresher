@@ -24,7 +24,7 @@ fn some_unused_variables() {
 ```
 
 Attributes of the form `#[...]` are outer attributes: they apply to the form
-that follows the attribute. In [Testing](/src/ch06-testing.md) we saw the
+that follows the attribute. In [Testing](ch06-testing.md) we saw the
 `#[test]`, `#[cfg(test)]` and `#[ignore]` attributes. Other important ones are:
 
 - `#[cfg(...)]`: controls conditional compilation

@@ -1,10 +1,11 @@
+<!-- markdownlint-disable MD025 -->
 # Summary
 
 [Introduction](01-intro.md)
-[Syntax Index](02-syntax.md)
+[Index](02-index.md)
 [Resources](03-resources.md)
 
-# Scaffolding
+# Scaffold
 
 - [Installation](ch01-installation.md)
 - [Hello, World!](ch02-hello-world.md)
@@ -18,10 +19,10 @@
 # Language
 
 - [Basics](ch09-basics.md)
-  - [Variables, Constants, and Statics](ch09-01-variables-constants-statics.md)
+  - [Bindings, Constants, and Statics](ch09-01-bindings-constants-statics.md)
   - [Data Types](ch09-02-data-types.md)
   - [Operators](ch09-03-operators.md)
-  - [Functions](ch09-04-functions.md)
+  - [Functions](ch09-03-functions.md)
   - [Control Flow](ch09-05-control-flow.md)
 - [Ownership](ch10-ownership.md)
 - [Structs](ch11-structs.md)
