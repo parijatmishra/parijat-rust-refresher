@@ -1,15 +1,15 @@
-# Variables, Constants, and Statics
+# Bindings, Constants, and Statics
 
 {{#quiz ../quizzes/ch09-01-variables-constants-statics.toml}}
 
 Rust has three ways to give a value a name. The choice depends on two questions:
 does the name refer to a *place* in memory, and how long does it live?
 
-| Declaration        | The name refers to          | Allowed in      | Type     | Initializer               | Mutable                                |
-| ------------------ | --------------------------- | --------------- | -------- | ------------------------- | -------------------------------------- |
-| `let x = …;`       | a local place (a variable)  | function bodies | inferred | any expression, run time  | `let mut`                              |
-| `const X: T = …;`  | a value, with no place      | anywhere        | required | evaluated at compile time | never                                  |
-| `static X: T = …;` | one place for the whole run | anywhere        | required | evaluated at compile time | `static mut` (unsafe); see [below](#statics-static) |
+| Declaration        | The name refers to          | Allowed in      | Type     | Initializer               | Mutable               |
+| ------------------ | --------------------------- | --------------- | -------- | ------------------------- | --------------------- |
+| `let x = …;`       | a local place (a variable)  | function bodies | inferred | any expression, run time  | `let mut`             |
+| `const X: T = …;`  | a value, with no place      | anywhere        | required | evaluated at compile time | never                 |
+| `static X: T = …;` | one place for the whole run | anywhere        | required | evaluated at compile time | `static mut` (unsafe) |
 
 All three are immutable unless you say otherwise. Choose:
 
@@ -76,7 +76,7 @@ assert_eq!(*r, 1);
 assert_eq!(x, 2);
 ```
 
-`let` is not allowed outside a function: at module level, use `const` or `static`.
+`let` is allowed only in a function: at module level, use `const` or `static`.
 
 ## Constants: `const`
 
@@ -141,29 +141,32 @@ fn main() {
 }
 ```
 
-> [!CAUTION]
-> `static mut` makes the static itself mutable. Every read and write needs
-> `unsafe`, because the compiler cannot rule out a data race. Since edition
-> 2024, creating any reference to a `static mut` is a compile error, and
-> `println!` takes references:
->
-> ```rust
-> static mut HITS: u32 = 0;
-> unsafe { HITS += 1; }         // OK: no reference taken
-> let n = unsafe { HITS };      // OK: copies the value out
-> // unsafe { println!("{HITS}"); } // ERROR: shared reference to mutable static
-> assert_eq!(n, 1);
-> ```
+## Mutable Statics: `statuc mut`
 
-Gotcha: a `const` is copied into each use, so writing to it changes a temporary
-copy. The code compiles with only a warning. A `static` is one place, so the
-write stays:
+`static mut` makes the static itself mutable. Every read and write needs
+`unsafe`, because the compiler cannot rule out a data race. Since edition
+2024, creating any reference to a `static mut` is a compile error; since
+`println!` takes references, you can't safely `println!` a `static mut`.
+>
+```rust
+static mut HITS: u32 = 0;
+unsafe { HITS += 1; }         // OK: no reference taken
+let n = unsafe { HITS };      // OK: copies the value out
+// unsafe { println!("{HITS}"); } // ERROR: shared reference to mutable static
+assert_eq!(n, 1);
+```
+
+## `const` vs `static`
+
+**Gotcha:** a `const` is copied into each use, so writing to it changes a
+temporary copy. The code compiles with only a warning. A `static mut` refers to
+a *fixed* place, so writing to it modifies the value at that place.
 
 ```rust
 const C: [i32; 2] = [0, 0];
 static mut S: [i32; 2] = [0, 0];
 
-C[0] = 1;                       // writes to a temporary copy
+C[0] = 1;                       // writes to a temporary copy, discarded
 unsafe { S[0] = 1; }            // writes to the one place
 assert_eq!(C[0], 0);            // a fresh copy: still 0
 assert_eq!(unsafe { S[0] }, 1);
