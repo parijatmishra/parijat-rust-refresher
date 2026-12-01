@@ -1,6 +1,6 @@
 # Basic Data Types
 
-{{#quiz ../quizzes/ch09-03-data-types.toml}}
+{{#quiz ../quizzes/ch09-03-basic-data-types.toml}}
 
 This lesson covers the built-in types and how to write their literals.
 Operations on them (arithmetic, comparison, `as` casts, overflow) are in

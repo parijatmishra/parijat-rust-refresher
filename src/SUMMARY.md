@@ -21,7 +21,7 @@
 - [Basics](ch09-basics.md)
   - [Statements and Expressions](ch09-01-statements-expressions.md)
   - [Bindings, Constants, and Statics](ch09-02-bindings-constants-statics.md)
-  - [Data Types](ch09-03-data-types.md)
+  - [Basic Data Types](ch09-03-basic-data-types.md)
   - [Operators](ch09-04-operators.md)
   - [Functions](ch09-05-functions.md)
   - [Control Flow](ch09-06-control-flow.md)
