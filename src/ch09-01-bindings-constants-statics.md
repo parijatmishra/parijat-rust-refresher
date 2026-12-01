@@ -1,6 +1,6 @@
 # Bindings, Constants, and Statics
 
-{{#quiz ../quizzes/ch09-01-variables-constants-statics.toml}}
+{{#quiz ../quizzes/ch09-01-bindings-constants-statics.toml}}
 
 Rust has three ways to give a value a name. The choice depends on two questions:
 does the name refer to a *place* in memory, and how long does it live?

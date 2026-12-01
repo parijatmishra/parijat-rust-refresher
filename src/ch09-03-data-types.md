@@ -1,4 +1,4 @@
-# Data Types
+# Basic Data Types
 
 ## Booleans
 
