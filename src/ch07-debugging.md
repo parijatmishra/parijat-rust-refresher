@@ -16,7 +16,8 @@
 | `println!`  | stdout | The program's regular output              |
 | `eprintln!` | stderr | Errors, warnings, and diagnostic messages |
 
-Both take a format string like `format!`.
+Both take a format string like `format!`. For its syntax (width, precision,
+hex, named arguments), see [Formatting](ch34-formatting.md).
 
 ```rust
 fn main() {
@@ -85,6 +86,9 @@ fn main() {
     println!("{point:#?}"); // one field per line
 }
 ```
+
+For the rest of the format syntax, and for implementing `Display` for your own
+types, see [Formatting](ch34-formatting.md).
 
 ## Test output
 

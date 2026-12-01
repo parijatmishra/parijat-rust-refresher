@@ -52,4 +52,5 @@
 - [Collections](ch31-collections.md)
 - [Program Arguments](ch32-program-arguments.md)
 - [Environment Variables](ch33-environment-variables.md)
-- [Files and I/O](ch34-files-and-io.md)
+- [Formatting](ch34-formatting.md)
+- [Files and I/O](ch35-files-and-io.md)
