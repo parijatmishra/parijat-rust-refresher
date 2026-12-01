@@ -122,9 +122,10 @@ let x: u8 = std::hint::black_box(255);
 let y = x + 1;                         // release: 0, no panic
 ```
 
-**Say what you want on overflow.** Each integer type has four method families.
-Each family has a method for each operation, such as `checked_add`,
-`checked_sub`, `checked_mul`, and `checked_pow`:
+**Say what you want on overflow.** Instead of `+`, call a method whose prefix
+picks the overflow behavior: `checked_add`, `wrapping_add`, `saturating_add`, or
+`overflowing_add`. Each prefix also covers most other operations, such as
+`checked_sub`, `wrapping_mul`, and `saturating_pow`:
 
 | Family          | `250_u8.…_add(10)` | Use when                                 |
 | --------------- | ------------------ | ---------------------------------------- |
