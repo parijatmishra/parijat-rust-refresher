@@ -1,0 +1,131 @@
+[[questions]]
+type = "Tracing"
+prompt.program = '''
+fn main() {
+    let x = 010;
+    let y = 0o10;
+    println!("{} {}", x, y);
+}
+'''
+answer.doesCompile = true
+answer.stdout = "10 8"
+context = '''
+Rust has no C-style octal: a leading `0` is ignored, so `010` is decimal ten. Octal literals need the `0o` prefix, so `0o10` is eight.
+'''
+id = "81121df1-ed5c-4984-83d5-8c17814aa630"
+
+[[questions]]
+type = "Tracing"
+prompt.program = '''
+fn main() {
+    let x = 5;
+    let y: u8 = x;
+    let z: i32 = x;
+    println!("{} {}", y, z);
+}
+'''
+answer.doesCompile = false
+answer.lineNumber = 4
+context = '''
+An unsuffixed literal has a pending type `{integer}` until a use fixes it. Line 3 makes `x` a `u8`. A `u8` never converts to `i32` implicitly, so line 4 is a type mismatch (E0308).
+'''
+id = "84b5b0b2-208f-4189-a9e1-a472905506e7"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = "Which of these are valid float literals? Select all that compile."
+prompt.distractors = ["`.5`", "`1.e3`", "`0x1.8`"]
+answer.answer = ["`1.`", "`1e3`", "`2f32`"]
+context = '''
+A float literal needs an integer part (`.5` fails) but no digits after the `.` (`1.` is fine). An exponent (`1e3`) or a float suffix (`2f32`) also makes a float. `1.e3` reads as field `e3` of the integer `1`, and Rust has no hexadecimal float literals.
+'''
+id = "0cea49aa-7160-434a-876d-2551e0f519d8"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = '''
+Given `let a = 0x1f32;` and `let b = 1f32;`, what are the types and values of `a` and `b`?
+'''
+prompt.distractors = [
+    "`a` is the `f32` 1.0 (`0x1` with suffix `f32`); `b` is the `f32` 1.0",
+    "`a` does not compile (no float suffix on a hex literal); `b` is the `f32` 1.0",
+    "`a` is the `i32` 7986; `b` does not compile (a float literal needs a `.`)",
+]
+answer.answer = "`a` is the `i32` 7986 (`0x1F32`); `b` is the `f32` 1.0"
+context = '''
+In a hex literal, `f`, `3`, and `2` are hex digits, not a suffix, so `0x1f32` is the unsuffixed integer 0x1F32 (7986), which defaults to `i32`. In a decimal literal, `f32` is a suffix, and a float suffix makes even an integer-looking literal such as `1f32` a float.
+'''
+id = "9d9439e1-1b13-412c-8676-0b762cdb347c"
+
+[[questions]]
+type = "Tracing"
+prompt.program = '''
+fn main() {
+    let s = r#"a\n"b""#;
+    println!("{}", s);
+}
+'''
+answer.doesCompile = true
+answer.stdout = 'a\n"b"'
+context = '''
+A raw string processes no escapes, so `\n` stays as a backslash followed by `n`. With `r#"…"#`, the string ends only at a `"` followed by `#`, so it can contain `"`.
+'''
+id = "ac85a723-b9f8-423d-a8b4-675a57fee38a"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = "What is the type of the literal `b\"hi\"`?"
+prompt.distractors = ["`&'static str`", "`&'static [u8]`", "`[u8; 2]`"]
+answer.answer = "`&'static [u8; 2]`"
+context = '''
+A byte string literal is a reference to a byte array stored in the binary: `&'static [u8; N]`, with the length in the type. It is not a `&str`, and not a slice `&[u8]`.
+'''
+id = "2b387efa-1602-42db-b522-8b4d1c7e23ca"
+
+[[questions]]
+type = "Tracing"
+prompt.program = '''
+fn main() {
+    let t = (5);
+    let u = (5,);
+    println!("{:?} {:?}", t, u);
+}
+'''
+answer.doesCompile = true
+answer.stdout = "5 (5,)"
+context = '''
+Without a comma, the parentheses only group an expression, so `t` is the integer `5` (the compiler warns that the parentheses are unnecessary). A 1-tuple needs a trailing comma: `(5,)`.
+'''
+id = "35c95849-21cf-49e4-82a6-b332ac5b2e93"
+
+[[questions]]
+type = "Tracing"
+prompt.program = '''
+fn main() {
+    let mut a = [0; 3];
+    a = [1, 2, 3, 4];
+    println!("{:?}", a);
+}
+'''
+answer.doesCompile = false
+answer.lineNumber = 3
+context = '''
+The length is part of an array's type: `a` is `[i32; 3]`, and `[1, 2, 3, 4]` is `[i32; 4]`. `mut` allows a new value of the same type, not a different type (E0308). For a length that changes, use a `Vec`.
+'''
+id = "4cb611ad-216c-4b67-888b-08156c5cbe6c"
+
+[[questions]]
+type = "Tracing"
+prompt.program = '''
+fn main() {
+    let a = [10, 20, 30];
+    let x = a[3];
+    println!("{}", x);
+}
+'''
+answer.doesCompile = false
+answer.lineNumber = 3
+context = '''
+Out-of-bounds indexing usually panics at run time. Here the compiler can see that index 3 is out of bounds for a 3-element array, so the deny-by-default lint `unconditional_panic` rejects the program ("this operation will panic at runtime").
+'''
+id = "406f1dca-e1ab-4c0b-9494-990dd111c826"
