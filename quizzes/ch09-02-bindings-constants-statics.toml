@@ -80,6 +80,75 @@ id = "7c351a23-ac9c-4f53-b536-c0b13c2e3a0d"
 [[questions]]
 type = "Tracing"
 prompt.program = '''
+fn main() {
+    let mut y = 0;
+    let x = y = 5;
+    println!("{:?} {}", x, y);
+}
+'''
+answer.doesCompile = true
+answer.stdout = "() 5"
+context = '''
+Assignment is an expression of type `()`, not of the assigned value. `y = 5` stores 5 in `y`, and `let x` binds `x` to `()`, so C-style chaining does not set both to 5.
+'''
+id = "8bf248fd-45e3-402c-9c9f-fa1caf5f153e"
+
+[[questions]]
+type = "ShortAnswer"
+prompt.prompt = '''
+In `String::from("abc").len()`, `len` needs a place (memory location) to borrow, but `String::from("abc")` is a value expression. What does Rust create to hold the value? Type one word.
+'''
+prompt.response = "short"
+answer.answer = "temporary"
+answer.alternatives = ["a temporary", "temporary value", "Temporary"]
+context = '''
+When a place is needed but a value expression is given, Rust creates a temporary: an unnamed place that holds the value. It normally lives until the end of the enclosing statement.
+'''
+id = "26c77368-cdfa-41da-ba2f-ced4aadfee5c"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = '''
+`m` is a `std::sync::Mutex<i32>`. Which line, in a function body, keeps `m` locked until the end of the enclosing block?
+'''
+prompt.distractors = [
+  "`let _ = m.lock().unwrap();`",
+  "`m.lock().unwrap();`",
+]
+answer.answer = "`let _guard = m.lock().unwrap();`"
+context = '''
+`_` is a pattern that binds nothing, so the guard is a temporary dropped at the end of the statement, which unlocks `m` at once. The expression statement does the same. `_guard` is an ordinary name: the guard lives until the end of the scope.
+'''
+id = "fad6b8bc-bd2a-420b-a4d6-b5485bafa247"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = '''
+Under which editions does this function compile?
+
+```rust
+use std::cell::RefCell;
+
+fn len() -> usize {
+    let c = RefCell::new(String::from("abc"));
+    c.borrow().len()
+}
+```
+'''
+prompt.distractors = [
+  "All editions",
+  "Editions 2021 and earlier only",
+  "None: `c` is always dropped while still borrowed",
+]
+answer.answer = "Edition 2024 only"
+context = '''
+`c.borrow()` creates a temporary `Ref` that borrows `c`. Before edition 2024, temporaries in a tail expression were dropped after the block's locals, so the `Ref` outlived `c` (E0597). Edition 2024 drops them before the locals.
+'''
+id = "cc939831-d8e3-4551-942e-41ec034d522c"
+
+[[questions]]
+type = "Tracing"
+prompt.program = '''
 const C: [i32; 2] = [0, 0];
 static mut S: [i32; 2] = [0, 0];
 

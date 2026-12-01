@@ -1,0 +1,64 @@
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = '''
+Assume `x` is a mutable `i32` and `f` is a function taking an `i32`. Which of these are expressions? Select all that apply.
+'''
+prompt.distractors = [
+  "`let x = 5`",
+  "`fn g() {}`",
+  "`x + 1;`",
+]
+answer.answer = [
+  "`x = 5`",
+  "`f(x)`",
+  "`{ let t = 1; t }`",
+]
+context = '''
+Assignment is an expression of type `()`, and a block is an expression whose value is its tail expression. `let` and item declarations such as `fn` are statements: they have no value. Adding `;` to an expression turns it into an expression statement.
+'''
+id = "8db10399-687c-4c86-aa25-1beefd95237f"
+
+[[questions]]
+type = "Tracing"
+prompt.program = '''
+fn main() {
+    let total = {
+        let a = 2;
+        let b = 3;
+        a * b;
+    };
+    println!("{}", total + 1);
+}
+'''
+answer.doesCompile = false
+answer.lineNumber = 7
+context = '''
+The `;` after `a * b` makes it a statement, so the block has no tail expression and evaluates to `()`. The error appears where `total` is used: `()` cannot be added to an integer (E0369). Remove the `;` to make `a * b` the block's value.
+'''
+id = "c9a504fa-31a7-4fec-ac45-5b1a8a50b941"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = '''
+This function does not compile (E0308: mismatched types):
+
+```rust
+fn area(w: u32, h: u32) -> u32 {
+    w * h;
+}
+```
+
+Which changes make it compile and return `w * h`? Select all that apply.
+'''
+prompt.distractors = [
+  "Add `;` after the closing `}` of `area`",
+  "Wrap the body in another block: `{ { w * h; } }`",
+]
+answer.answer = [
+  "Remove the `;` after `w * h`",
+  "Write `return w * h;`",
+]
+context = '''
+A function body is a block: its tail expression is the return value. With the `;`, the body has no tail expression and returns `()`, not `u32`. Either make `w * h` the tail expression or return it explicitly. Nesting the statement in another block still leaves no tail expression.
+'''
+id = "a11a16b3-6bcb-4dce-9708-01ad0ecd00e6"

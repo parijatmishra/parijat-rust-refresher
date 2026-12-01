@@ -1,6 +1,6 @@
 # Bindings, Constants, and Statics
 
-{{#quiz ../quizzes/ch09-01-bindings-constants-statics.toml}}
+{{#quiz ../quizzes/ch09-02-bindings-constants-statics.toml}}
 
 Rust has three ways to give a value a name. The choice depends on two questions:
 does the name refer to a *place* in memory, and how long does it live?
@@ -46,6 +46,37 @@ count += 1;
 # let _ = count;
 ```
 
+**Binding is not assignment.** `let` creates a variable. Assignment (`=`)
+stores a new value in an existing place, and is an expression of type `()`. So
+C-style chaining compiles if `y` already exists, but binds `x` to `()`:
+
+```rust
+let y;
+let x = y = 2;     // `y = 2` is an assignment expression of type `()`
+assert_eq!(y, 2);
+assert_eq!(x, ()); // not 2
+```
+
+`let` is a statement, not an expression: it has no value, so it cannot be used
+where a value is expected (see [Statements and
+Expressions](ch09-01-statements-expressions.md)):
+
+```rust,ignore
+let a = (let b = 1); // ERROR: expected expression, found `let` statement
+```
+
+**Scope.** A block `{ … }` opens a scope. Names declared inside it end at the
+closing `}`, and their values are dropped there:
+
+```rust
+let a = 1;
+{
+    let b = 2;          // `b` exists only inside this block
+    assert_eq!(a + b, 3);
+}                       // `b` ends here; its value is dropped
+// assert_eq!(b, 2);    // ERROR E0425: cannot find value `b` in this scope
+```
+
 **Shadowing.** A later `let` with the same name creates a *new* variable. It hides
 the old one and does not change it. Use it to change the type, or to make a
 variable immutable once setup is done:
@@ -77,6 +108,54 @@ assert_eq!(x, 2);
 ```
 
 `let` is allowed only in a function: at module level, use `const` or `static`.
+
+## Places, Values, and Temporaries
+
+A *place expression* names a memory location: a variable `x`, a field `p.x`, an
+index `v[0]`, a dereference `*r`. Every other expression is a *value
+expression*. The left side of `=` must be a place. When a place is needed but a
+value expression is given, Rust creates a *temporary*: an unnamed place that
+holds the value. A temporary normally lives until the end of the statement that
+creates it:
+
+```rust
+let len = String::from("abc").len(); // the temporary `String` is dropped at `;`
+assert_eq!(len, 3);
+```
+
+**Discarding with `_`.** `let _ = expr;` binds nothing. If `expr` is a
+variable, nothing happens: it is not moved or dropped. If `expr` creates a new
+value, such as `m.lock()`, the value is dropped at the end of the statement.
+`let _guard = m.lock();` binds it, so it lives until the end of the scope. This
+matters for values whose drop does something, such as a `Mutex` guard.
+
+**Temporaries in tail expressions (edition 2024).** A block's *tail
+expression*, its final expression with no `;` (see [Statements and
+Expressions](ch09-01-statements-expressions.md)), is not inside a statement of
+that block, so the rule depends on the edition:
+
+- **Edition 2021 and earlier:** temporaries in the tail expression live until
+  the end of the statement *enclosing the block*. They are dropped *after* the
+  block's local variables.
+- **Edition 2024:** temporaries in the tail expression are dropped *before* the
+  block's local variables.
+
+The old rule rejected code like this, because the temporary `Ref` returned by
+`borrow()` outlived `c`, which it borrows:
+
+```rust
+use std::cell::RefCell;
+
+fn len() -> usize {
+    let c = RefCell::new(String::from("abc"));
+    c.borrow().len() // 2021: ERROR E0597, `c` does not live long enough
+}                    // 2024: the `Ref` is dropped first, then `c`
+# assert_eq!(len(), 3);
+```
+
+The change also moves drop order at run time. For example, a `Mutex` guard
+created in a tail expression is now released before the block's locals are
+dropped, not after.
 
 ## Constants: `const`
 
