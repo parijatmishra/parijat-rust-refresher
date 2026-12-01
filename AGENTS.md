@@ -10,3 +10,6 @@
   Unless the question is a trivial knowledge-based query, use the README to
   understand the context.
 </context>
+<deferred>
+  <defferred-1>src/SUMMARY.md and src/01-intro.md mention src/02-index.md, which is currently empty. Ignore this file for now. I will explicitly ask you to consider it, once much of the book content is done.</defferred-1>
+</deferred>

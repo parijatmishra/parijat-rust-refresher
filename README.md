@@ -224,13 +224,6 @@ To fix a failing code block:
 4. Build, check, and try the quiz in a browser. Confirm you can find its review
    links before answering.
 
-## Extend the syntax index
-
-Edit the syntax table in `src/02-index.md` by hand. Put syntax in code spans,
-distinguish meanings by context (for example, `&` in an expression versus a
-type), and link to the lesson rather than duplicating its explanation. Browser
-Find handles literal symbols; book search needs no changes.
-
 ## Add or change a diagram
 
 Draft Graphviz DOT by hand or with an LLM. Keep files directly in `diagrams/`
