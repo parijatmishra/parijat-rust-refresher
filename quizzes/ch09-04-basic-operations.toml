@@ -1,0 +1,234 @@
+[[questions]]
+type = "Tracing"
+prompt.program = '''
+fn main() {
+    println!("{} {}", -7 / 2, -7 % 2);
+}
+'''
+answer.doesCompile = true
+answer.stdout = "-3 -1"
+context = '''
+Integer `/` truncates toward zero, not toward −∞, so `-7 / 2` is `-3`. `%` is the remainder, and takes the sign of the left operand, so `-7 % 2` is `-1`. For rounding toward −∞ and a modulo that is never negative, use `div_euclid` and `rem_euclid`.
+'''
+id = "f6b7da6a-f1c0-44ed-bc20-f195cc2695de"
+
+[[questions]]
+type = "Tracing"
+prompt.program = '''
+fn main() {
+    let total: i32 = 7;
+    let half = total / 2.0;
+    println!("{}", half);
+}
+'''
+answer.doesCompile = false
+answer.lineNumber = 3
+context = '''
+Both operands of an arithmetic operator must have the same type, and Rust never converts an integer to a float implicitly (E0277: cannot divide `i32` by `{float}`). Write `total as f64 / 2.0`, or `f64::from(total) / 2.0`.
+'''
+id = "ba75cea9-449a-4560-a83d-db84a3bc39a5"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = '''
+`x` is a `u8` that holds `255`, read at run time, so the compiler cannot see the value. What does `let y = x + 1;` do in a `dev` build and in a `release` build?
+'''
+prompt.distractors = [
+    "`dev`: `y` is `0`; `release`: `y` is `0`",
+    "`dev`: panics; `release`: panics",
+    "`dev`: `y` is `256`, promoted to a wider type; `release`: `y` is `0`",
+]
+answer.answer = "`dev`: panics; `release`: `y` is `0`"
+context = '''
+Overflow checks are on in the `dev` profile, so the addition panics with "attempt to add with overflow". In `release`, they are off, and the addition silently wraps around to `0`. The result always has the operand type: Rust never promotes it. To choose the behavior in every profile, use `checked_add`, `wrapping_add`, or `saturating_add`.
+'''
+id = "bfd5f4e1-64e3-4842-8088-a19d436cf213"
+
+[[questions]]
+type = "Tracing"
+prompt.program = '''
+fn main() {
+    let a = 250_u8.checked_add(10);
+    let b = 250_u8.wrapping_add(10);
+    let c = 250_u8.saturating_add(10);
+    println!("{:?} {} {}", a, b, c);
+}
+'''
+answer.doesCompile = true
+answer.stdout = "None 4 255"
+context = '''
+250 + 10 does not fit in a `u8`. `checked_add` returns `None` on overflow (and `Some(v)` otherwise). `wrapping_add` wraps around: 260 − 256 = 4. `saturating_add` stops at `u8::MAX`, 255.
+'''
+id = "ac56a816-acec-4e36-81d6-d4cf0592f73b"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = '''
+Assume every value is read at run time, so the compiler cannot see it. Which of these panic even in a `release` build? Select all that apply. (`x` is an `i32`.)
+'''
+prompt.distractors = [
+    "`x + 1` with `x == i32::MAX`",
+    "`x.abs()` with `x == i32::MIN`",
+    "`1.0 / y` with `y == 0.0_f64`",
+]
+answer.answer = ["`x / 0`", "`x / -1` with `x == i32::MIN`"]
+context = '''
+Integer division by zero always panics. `i32::MIN / -1` is 2³¹, which does not fit, and it panics in every profile. Ordinary overflow, including `i32::MIN.abs()`, panics only in `dev` and wraps in `release`. Float division by zero does not panic: `1.0 / 0.0` is infinity.
+'''
+id = "c3fad68c-f8da-493d-b47a-8944b48241f6"
+
+[[questions]]
+type = "Tracing"
+prompt.program = '''
+fn main() {
+    let x = f64::NAN;
+    println!("{} {}", x == x, x != x);
+}
+'''
+answer.doesCompile = true
+answer.stdout = "false true"
+context = '''
+NaN is not equal to any value, not even itself, so `x == x` is `false` and `x != x` is `true`. The compiler warns about the comparison but accepts it. Test for NaN with `x.is_nan()`. This is also why floats implement only `PartialOrd`, not `Ord`.
+'''
+id = "1589d50f-8b20-47a1-99a1-e74d37d630a0"
+
+[[questions]]
+type = "Tracing"
+prompt.program = '''
+fn main() {
+    let x = 5;
+    if 1 < x < 10 {
+        println!("in range");
+    }
+}
+'''
+answer.doesCompile = false
+answer.lineNumber = 3
+context = '''
+Comparison operators cannot be chained: Rust requires parentheses, and `(1 < x) < 10` would compare a `bool` to an integer anyway. Write `1 < x && x < 10`.
+'''
+id = "9ae5d0e9-568b-4edc-8352-385ec7a934c2"
+
+[[questions]]
+type = "Tracing"
+prompt.program = '''
+fn check(n: i32) -> bool {
+    println!("check {}", n);
+    n > 0
+}
+
+fn main() {
+    let a = check(-1) && check(2);
+    let b = check(-1) & check(2);
+    println!("{} {}", a, b);
+}
+'''
+answer.doesCompile = true
+answer.stdout = '''
+check -1
+check -1
+check 2
+false false
+'''
+context = '''
+`&&` short-circuits: once `check(-1)` is `false`, the result is `false`, so `check(2)` does not run. On `bool`, `&` is a non-short-circuiting AND: it always evaluates both operands.
+'''
+id = "81b89ab9-a35a-4bd7-bdc7-71ae384a1fc2"
+
+[[questions]]
+type = "Tracing"
+prompt.program = '''
+fn main() {
+    println!("{} {} {}", 300_i32 as u8, -1_i8 as u8, -3.9_f64 as i32);
+}
+'''
+answer.doesCompile = true
+answer.stdout = "44 255 -3"
+context = '''
+`as` never fails. Narrowing keeps the low bits: 300 − 256 = 44. A cast between types of the same size and different sign reinterprets the bits: `-1_i8` is `0xFF`, which is 255 as a `u8`. Float to integer rounds toward zero (and saturates at the bounds), so `-3.9` becomes `-3`.
+'''
+id = "79bd231f-c120-4a95-9f11-875873129117"
+
+[[questions]]
+type = "Tracing"
+prompt.program = '''
+fn main() {
+    let max = -1 as u32;
+    println!("{}", max);
+}
+'''
+answer.doesCompile = false
+answer.lineNumber = 2
+context = '''
+An unsuffixed literal takes its type from the cast target, so `1` becomes a `u32`, and unary `-` does not apply to unsigned types (E0600). Write `-1_i32 as u32` (which is `u32::MAX`), or just `u32::MAX`.
+'''
+id = "bd9c61b4-5e28-403c-8f94-e4566bf3fe65"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = "Which of these conversions compile? Select all that apply."
+prompt.distractors = [
+    "`f32::from(1_i32)`",
+    "`usize::from(1_u32)`",
+    "`i32::from(1.5_f32)`",
+]
+answer.answer = ["`u64::from(5_u8)`", "`f64::from(1_i32)`"]
+context = '''
+`From` exists only when every value of the source type converts exactly, on every platform. Every `u8` fits in a `u64`, and every `i32` fits exactly in an `f64`. Large `i32` values lose precision in an `f32`, and `usize` may be only 16 bits. There is no float-to-integer `From` at all: use `as`.
+'''
+id = "1ee9be32-3169-489b-91be-0587522b43dd"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = '''
+You want to convert an `i32` to a `u8`, and handle the case where the value does not fit. Which do you use?
+'''
+prompt.distractors = ["`x as u8`", "`u8::from(x)`", "`let y: u8 = x.into();`"]
+answer.answer = "`u8::try_from(x)`"
+context = '''
+`try_from` (and `try_into`) checks the range and returns a `Result`: `Ok(value)`, or `Err` if the value does not fit. `as` silently keeps the low bits. `From`/`Into` do not exist for `i32` → `u8`, because the conversion can lose values.
+'''
+id = "2bfeff84-eebf-4226-8ae2-5eebed3615cf"
+
+[[questions]]
+type = "Tracing"
+prompt.program = '''
+fn main() {
+    println!("{} {}", -8_i32 >> 1, 0x80_u8 >> 1);
+}
+'''
+answer.doesCompile = true
+answer.stdout = "-4 64"
+context = '''
+`>>` on a signed type is an arithmetic shift: it copies the sign bit, so `-8 >> 1` is `-4`. On an unsigned type, it is a logical shift that fills with zeros: `0x80 >> 1` is `0x40`, which is 64.
+'''
+id = "ea874a84-3deb-4ea6-ad74-b34d6ba8bcf7"
+
+[[questions]]
+type = "Tracing"
+prompt.program = '''
+fn main() {
+    println!("{} {}", -2_i32.pow(2), 1 << 2 + 1);
+}
+'''
+answer.doesCompile = true
+answer.stdout = "-4 8"
+context = '''
+A method call binds tighter than unary `-`, so `-2_i32.pow(2)` is `-(2_i32.pow(2))`, which is `-4`. `+` binds tighter than `<<`, so `1 << 2 + 1` is `1 << 3`, which is 8.
+'''
+id = "b4af6683-9a90-4869-9245-2103796eac28"
+
+[[questions]]
+type = "Tracing"
+prompt.program = '''
+fn main() {
+    let n = 6;
+    println!("{}", n & 1 == 0);
+}
+'''
+answer.doesCompile = true
+answer.stdout = "true"
+context = '''
+In Rust, bitwise `&` binds tighter than `==`, so this is `(n & 1) == 0`: 6 is even, so it prints `true`. In C, the same expression means `n & (1 == 0)`, which is `0`.
+'''
+id = "3ec14074-625a-4c53-ba6c-78cf7c90233d"
