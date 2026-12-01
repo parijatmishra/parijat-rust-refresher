@@ -4,7 +4,7 @@
 
 This lesson covers the built-in types and how to write their literals.
 Operations on them (arithmetic, comparison, `as` casts, overflow) are in
-[Operators](ch09-04-operators.md).
+[Basic Operations](ch09-04-basic-operations.md).
 
 | Kind    | Types                                          | Literals                             | Default type  |
 | ------- | ---------------------------------------------- | ------------------------------------ | ------------- |
@@ -81,7 +81,7 @@ let z = 7;          // never constrained: `i32`
 ```
 
 A typed value never converts implicitly. Use `as`, `From`, or `TryFrom` (see
-[Operators](ch09-04-operators.md)):
+[Basic Operations](ch09-04-basic-operations.md)):
 
 ```rust,ignore
 let a: i32 = 5u8;       // ERROR E0308: mismatched types
@@ -99,7 +99,7 @@ let c = -128i8;         // OK
 **Gotcha: `-` is not part of the literal.** `-128i8` is unary `-` applied to
 `128i8`, and the lint allows that case. A method call binds tighter than unary
 `-`, so `-5i32.pow(2)` is `-(5i32.pow(2))`, which is `-25`. For precedence, see
-[Operators](ch09-04-operators.md).
+[Basic Operations](ch09-04-basic-operations.md).
 
 **Gotcha: calling a method on an unsuffixed literal.** The compiler needs a
 concrete type to find the method:
