@@ -5,7 +5,7 @@
 This lesson covers the built-in operators on the types from [Basic Data
 Types](ch09-03-basic-data-types.md), and conversions between numeric types.
 Each operator calls a trait method from `std::ops` or `std::cmp`, so your own
-types can support operators too (see [Traits](ch17-traits.md)).
+types can support operators too (see [Traits](ch18-traits.md)).
 
 | Category            | Operators                          | Operands                             | Result            |
 | ------------------- | ---------------------------------- | ------------------------------------ | ----------------- |
@@ -19,8 +19,8 @@ types can support operators too (see [Traits](ch17-traits.md)).
 
 Operators that appear in later chapters: `&` and `*` on references
 ([Ownership](ch10-ownership.md)), `?` ([Error
-Handling](ch15-error-handling.md)), and the ranges `..` and `..=` ([Basic
-Control Flow](ch09-06-basic-control-flow.md), [Iterators](ch21-iterators.md)).
+Handling](ch16-error-handling.md)), and the ranges `..` and `..=` ([Basic
+Control Flow](ch09-05-basic-control-flow.md), [Iterators](ch22-iterators.md)).
 
 ## Arithmetic
 
@@ -380,7 +380,7 @@ let d = u64::from(1_usize);     // ERROR: `usize` may be 128 bits
 
 `T::try_from(x)` and `x.try_into()` check the range. They return a `Result`:
 `Ok(value)`, or `Err(error)` if the value does not fit (see [Error
-Handling](ch15-error-handling.md)):
+Handling](ch16-error-handling.md)):
 
 ```rust
 assert_eq!(u8::try_from(200_i32), Ok(200));

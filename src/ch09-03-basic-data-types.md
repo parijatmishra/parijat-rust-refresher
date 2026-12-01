@@ -19,7 +19,7 @@ Operations on them (arithmetic, comparison, `as` casts, overflow) are in
 *Default type* is the type a literal gets when nothing else fixes it.
 
 Slices (`&[T]`, `&str`) are references into arrays and strings; see
-[Vec](ch13-vec.md), [String](ch14-string.md), and [Dynamically Sized
+[Vec](ch14-vec.md), [String](ch15-string.md), and [Dynamically Sized
 Types](ch27-dynamically-sized-types.md).
 
 ## Booleans
@@ -183,7 +183,7 @@ cannot be written as a `char` literal.
 | `cr"…"`          | `&'static CStr`    | as `c"…"`, no escapes                          |
 
 All literals are stored in the binary, hence `'static`. For the growable
-`String`, and for `&str` operations, see [String](ch14-string.md).
+`String`, and for `&str` operations, see [String](ch15-string.md).
 
 **Escapes** allowed in each kind of literal (raw literals allow none):
 
@@ -268,7 +268,7 @@ assert_eq!(size_of::<()>(), 0);
 instead (see [Structs](ch11-structs.md)).
 
 The index after `.` must be a literal: there is no `t[i]` or `t.i`. To unpack
-a tuple, use a pattern: `let (x, y) = t;` (see [Patterns](ch22-patterns.md)).
+a tuple, use a pattern: `let (x, y) = t;` (see [Patterns](ch13-patterns.md)).
 
 ## Arrays
 
@@ -316,6 +316,6 @@ let x = a[i];           // panics: index out of bounds: the len is 3 but the ind
 
 An array is a value, not a pointer: `let b = a;` copies the whole array if `T`
 is `Copy`, and moves it otherwise (see [Ownership](ch10-ownership.md)). For a
-size known only at run time, use a `Vec` (see [Vec](ch13-vec.md)). To view
+size known only at run time, use a `Vec` (see [Vec](ch14-vec.md)). To view
 part of an array, use a slice such as `&a[1..]` (see [Dynamically Sized
 Types](ch27-dynamically-sized-types.md)).

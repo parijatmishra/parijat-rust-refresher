@@ -1,7 +1,8 @@
 # Basic Control Flow
 
 Control-flow constructs are expressions: they produce values. See [Statements
-and Expressions](ch09-01-statements-expressions.md).
+and Expressions](ch09-01-statements-expressions.md). For `if let`, `let … else`,
+`while let`, and let chains, see [Enums](ch12-enums.md).
 
 ## `if`
 
@@ -62,18 +63,6 @@ let sign = 'check: {
     "non-negative"
 };
 assert_eq!(sign, "non-negative");
-```
-
-## `if let`, `while let`, and Let Chains
-
-The `let` in `if let`, `while let`, and let chains (edition 2024) is part of the
-`if`/`while` syntax, not an expression:
-
-```rust
-let a = Some(3);
-if let Some(x) = a && x > 0 {
-    assert_eq!(x, 3);
-}
 ```
 
 ## Diverging Expressions: `!`

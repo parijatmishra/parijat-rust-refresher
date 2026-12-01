@@ -4,7 +4,7 @@
 
 Rust is *expression-oriented*: almost everything that does work, including
 `{ … }` blocks and control flow such as `if`, `match`, and `loop` (see [Basic
-Control Flow](ch09-06-basic-control-flow.md)), is an expression with a value.
+Control Flow](ch09-05-basic-control-flow.md)), is an expression with a value.
 There are only a few kinds of statement, and they mostly exist to sequence
 expressions.
 
