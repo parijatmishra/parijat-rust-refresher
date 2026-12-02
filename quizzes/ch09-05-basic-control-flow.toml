@@ -1,0 +1,183 @@
+[[questions]]
+type = "Tracing"
+prompt.program = '''
+fn main() {
+    let limit = 10;
+    let n = 3;
+    let msg = match n {
+        limit => "at limit",
+        _ => "other",
+    };
+    println!("{}", msg);
+}
+'''
+answer.doesCompile = true
+answer.stdout = "at limit"
+context = '''
+A name in a pattern does not compare against a variable: it creates a new binding that matches any value, and shadows the outer `limit`. So the first arm always matches; the compiler warns that the `_` arm is unreachable. To compare, use a `const` (`LIMIT => …`) or a guard (`x if x == limit => …`).
+'''
+id = "66d29b38-02c6-4c39-958b-3a6c0aaeecf9"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = '''
+Assume `b: u8`, `n: i32`, and `a, c: bool`. Which `match` expressions compile? Select all that apply.
+'''
+prompt.distractors = [
+  "`match n { x if x < 0 => -1, 0 => 0, x if x > 0 => 1 }`",
+  "`match n { 0..=9 => 'd', 10..=i32::MAX => 'p' }`",
+]
+answer.answer = [
+  "`match b { 0..=127 => 'l', 128..=255 => 'h' }`",
+  "`match n { ..0 => -1, 0 => 0, 1.. => 1 }`",
+  "`match (a, c) { (true, _) => 1, (false, true) => 2, (false, false) => 3 }`",
+]
+context = '''
+A `match` must be exhaustive, and the compiler checks this from the patterns alone: it does not evaluate guards, so guarded arms never count toward coverage (E0004). No `_` arm is needed when the patterns cover every value of the type, as in the `u8`, `i32`, and `bool` examples. `0..=9` and `10..=i32::MAX` miss the negative numbers.
+'''
+id = "3a097fd8-0e5e-4167-b577-3e943c5d137a"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = '''
+This code fails with E0381 ("used binding `x` is possibly-uninitialized"):
+
+```rust
+let x;
+while true { x = 1; break; }
+println!("{}", x);
+```
+
+Which single changes make it compile? Select all that apply.
+'''
+prompt.distractors = [
+  "Add `#[allow(while_true)]` to the enclosing function",
+  "Write `while 1 == 1` instead of `while true`",
+  "Write `let x: i32;` instead of `let x;`",
+]
+answer.answer = [
+  "Write `loop` instead of `while true`",
+  "Write `let mut x = 0;` instead of `let x;`",
+]
+context = '''
+When checking initialization, the compiler does not evaluate a `while` condition, even a constant one: it assumes the body may not run, so `x` may be uninitialized. A `loop` body always runs. Initializing `x` up front also works. `#[allow(while_true)]` only silences the warning, and the type annotation is unrelated to initialization.
+'''
+id = "f631fe43-67b0-47f7-9924-620577ea7d58"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = '''
+Why does `let a = for i in 0..3 { break i; };` fail to compile (E0571)?
+'''
+prompt.distractors = [
+  "`for` and `while` are statements, not expressions, so they have no value",
+  "`break` with a value needs a loop label",
+  "The value of `i` is dropped at the end of each iteration",
+]
+answer.answer = "A `for` loop can finish without reaching `break`, and then there is no value to give `a`"
+context = '''
+`for` and `while` are expressions of type `()`. They can end because the iterator is exhausted or the condition is false, without reaching any `break`, so they cannot have another value. Only `loop` ends solely through `break`, so only `loop` accepts `break value`.
+'''
+id = "c21815e8-c0a6-444b-8c83-fedf0d13f2e6"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = '''
+Inside `fn main()`, with `ok: bool`, which expressions can replace `___` so that this compiles? Select all that apply.
+
+```rust
+let x: u32 = if ok { 5 } else { ___ };
+```
+'''
+prompt.distractors = [
+  "`println!(\"no\")`",
+  "`()`",
+]
+answer.answer = [
+  "`panic!(\"no\")`",
+  "`return`",
+  "`std::process::exit(1)`",
+]
+context = '''
+Both branches of an `if` must have the same type. `panic!`, `return`, and `exit` never produce a value: their type is `!`, which coerces to any type, including `u32`. `println!` returns normally, with the value `()`, which is not a `u32` (E0308).
+'''
+id = "55bda9de-6ac9-4918-ba5f-8d51e849fcbf"
+
+[[questions]]
+type = "Tracing"
+prompt.program = '''
+fn main() {
+    for i in 5..1 { print!("{} ", i); }
+    for i in (1..4).rev() { print!("{} ", i); }
+}
+'''
+answer.doesCompile = true
+answer.stdout = "3 2 1"
+context = '''
+`5..1` is empty: a range never counts down, so the first loop prints nothing. To count down, reverse an ascending range. `(1..4).rev()` yields the items of `1..4` in reverse order, so it excludes `4`, just like `1..4`.
+'''
+id = "e508fb7e-b47b-4f95-bac1-df065b59c583"
+
+[[questions]]
+type = "Tracing"
+prompt.program = '''
+fn main() {
+    let mut count = 0;
+    'outer: for i in 0..3 {
+        for j in 0..3 {
+            if j == 2 { break; }
+            if i == 1 { continue 'outer; }
+            count += 1;
+        }
+    }
+    println!("{}", count);
+}
+'''
+answer.doesCompile = true
+answer.stdout = "4"
+context = '''
+An unlabeled `break` leaves only the innermost loop, so for `i` = 0 and `i` = 2 the inner loop counts `j` = 0 and 1, then the outer loop continues. For `i` = 1, `continue 'outer` skips to the next `i` before counting. Total: 2 + 0 + 2 = 4.
+'''
+id = "5c444bc8-97ab-4406-ab43-48f0670958d3"
+
+[[questions]]
+type = "Tracing"
+prompt.program = '''
+fn kind(n: u32) -> &'static str {
+    match n {
+        0 => "zero",
+        _ if n % 2 == 0 => "even",
+        1..=9 => "small",
+        _ => "big",
+    }
+}
+
+fn main() {
+    println!("{} {} {} {}", kind(2), kind(3), kind(10), kind(11));
+}
+'''
+answer.doesCompile = true
+answer.stdout = "even small even big"
+context = '''
+`match` tests the arms from top to bottom and runs only the first one that matches: there is no fallthrough, and no "most specific arm" rule. So `2` is `"even"`, not `"small"`, because the guarded arm comes first.
+'''
+id = "ef8577ea-63f5-487a-b722-50165053ebdd"
+
+[[questions]]
+type = "Tracing"
+prompt.program = '''
+fn main() {
+    let a = [10, 20, 30];
+    for (i, x) in a.iter().enumerate() {
+        if x == 20 {
+            println!("{}", i);
+        }
+    }
+}
+'''
+answer.doesCompile = false
+answer.lineNumber = 4
+context = '''
+`a.iter()` yields references to the elements, so `x` is a `&i32`, not an `i32`, and `x == 20` compares a reference with an integer (E0277: can't compare `&{integer}` with `{integer}`). Write `*x == 20`, or loop over `a` directly (see Ownership).
+'''
+id = "1d84e7c7-9e02-4693-bd5d-5e803de31c48"
