@@ -1,0 +1,241 @@
+[[questions]]
+type = "Tracing"
+prompt.program = '''
+fn bump(mut n: i32) -> i32 {
+    n += 1;
+    n
+}
+
+fn main() {
+    let x = 5;
+    let y = bump(x);
+    println!("{} {}", x, y);
+}
+'''
+answer.doesCompile = true
+answer.stdout = "5 6"
+context = '''
+A parameter is a local variable that the caller initializes with a copy of the argument. `mut n` makes only that local variable mutable: it is not pass-by-reference, so the caller's `x` stays `5`. To let a function change the caller's variable, pass `&mut x` (see Ownership).
+'''
+id = "97932716-3ae0-4b67-8a25-dfcd22ff3ce7"
+
+[[questions]]
+type = "Tracing"
+prompt.program = '''
+fn main() {
+    let base = 10;
+    fn add(n: i32) -> i32 { n + base }
+    println!("{}", add(1));
+}
+'''
+answer.doesCompile = false
+answer.lineNumber = 3
+context = '''
+A nested `fn` is an item, not a closure: it cannot use the local variables of the enclosing function (E0434, "can't capture dynamic environment in a fn item"). It can use other items, such as a `const`. To capture `base`, write a closure: `let add = |n: i32| n + base;`.
+'''
+id = "7d9a5f31-8696-4115-a3ab-1b7905273a56"
+
+[[questions]]
+type = "Tracing"
+prompt.program = '''
+fn main() {
+    println!("{}", twice(4) + inner(1));
+    fn inner(n: i32) -> i32 { n * 100 }
+}
+
+fn twice(n: i32) -> i32 { n * 2 }
+'''
+answer.doesCompile = true
+answer.stdout = "108"
+context = '''
+Functions are items, and an item is visible in its whole module or block, even before its declaration. So `main` can call `twice`, declared after it, and `inner`, declared later in the same block. No forward declarations are needed, unlike in C.
+'''
+id = "cd45cae5-42f3-4b11-8a59-2be42c1b05ec"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = '''
+Given:
+
+```rust
+fn area(w: i64, h: i64) -> i64 { w * h }
+let w: i32 = 3;
+```
+
+Which calls compile? Select all that apply.
+'''
+prompt.distractors = [
+  "`area(w, 4)`",
+  "`area(w, 4i64)`",
+]
+answer.answer = [
+  "`area(3, 4)`",
+  "`area(w.into(), 4)`",
+  "`area(w as i64, 4)`",
+  "`area(i64::from(w), 4)`",
+]
+context = '''
+Rust never converts an argument implicitly, not even a lossless widening from `i32` to `i64` (E0308). An unsuffixed literal such as `3` has no fixed type yet, so it takes the parameter's type, `i64`. The variable `w` already has type `i32`, so it needs an explicit conversion: `into`, `i64::from`, or `as`.
+'''
+id = "33eb7363-edd2-4520-804d-63b591e2e872"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = '''
+Inside a function body, Rust infers the type of `let x = 5;` from how `x` is used. Why does it still reject `fn double(x) -> i32 { x * 2 }`?
+'''
+prompt.distractors = [
+  "Parameters live on the stack, so the compiler must know each parameter's size before it reads the body",
+  "The compiler checks callers before function bodies, so the body is not available to infer from",
+  "`x` could be any type that supports `*`, and Rust has no way to express such a parameter",
+]
+answer.answer = "Type inference works only inside a function body: the signature is a fixed contract, against which the body and every caller are checked separately"
+context = '''
+Rust deliberately stops inference at the function boundary. Callers rely only on the signature, so a change inside a body cannot silently change the types its callers see, and each function can be checked on its own. Rust can express "any type that supports `*`", with generics and traits, but you still write that in the signature.
+'''
+id = "1c0caaaf-f886-49eb-a1e6-f203beb528fc"
+
+[[questions]]
+type = "Tracing"
+prompt.program = '''
+fn stop(n: i32) -> ! {
+    if n > 0 { panic!("{}", n) }
+}
+
+fn main() {
+    stop(1);
+}
+'''
+answer.doesCompile = false
+answer.lineNumber = 2
+context = '''
+`-> !` means the function never returns on *any* path, not that it may not return. An `if` without `else` can finish normally with type `()`, which is not `!` (E0317, "`if` may be missing an `else` clause"). The argument `1` does not matter: the compiler checks every path. Fix: add `else { panic!(…) }`, or call `panic!` unconditionally.
+'''
+id = "8893e93b-9fd5-4139-9882-9df4a0695ab2"
+
+[[questions]]
+type = "Tracing"
+prompt.program = '''
+fn greet() {
+    println!("hi");
+}
+
+fn main() {
+    let r = greet();
+    println!("{:?}", r);
+}
+'''
+answer.doesCompile = true
+answer.stdout = '''
+hi
+()
+'''
+context = '''
+A function without `->` returns `()`, an ordinary value of the unit type, not "nothing". It can be bound to a variable and printed with `{:?}`. The compiler accepts this without a warning; only Clippy flags it (`let_unit_value`).
+'''
+id = "4e5618ab-8c26-45d9-9d52-004e4734803d"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = '''
+Given:
+
+```rust
+const fn square(x: u32) -> u32 { x * x }
+```
+
+Which statements are true? Select all that apply.
+'''
+prompt.distractors = [
+  "Every call to `square` is evaluated at compile time",
+  "A plain `fn plain(x: u32) -> u32` could also initialize `const B: u32 = plain(4);`, because its argument is a constant",
+]
+answer.answer = [
+  "`const A: u32 = square(4);` compiles",
+  "`let a = [0_u8; square(2) as usize];` compiles",
+  "`let y = square(n);`, where `n` is read at run time, compiles and runs at run time",
+]
+context = '''
+`const fn` means a function *can* be called at compile time, not that it always is. In compile-time contexts, such as `const` and `static` initializers and array lengths, only `const fn` calls are allowed: `plain(4)` fails with E0015, whatever its arguments. Called from ordinary code, a `const fn` is an ordinary function.
+'''
+id = "a0674b76-0184-4d8f-a2ea-030e0d0b56c9"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = '''
+A binary contains:
+
+```rust
+fn depth(n: u64) -> u64 {
+    if n == 0 { 0 } else { 1 + depth(n - 1) }
+}
+```
+
+`main` prints `depth(100_000_000)`. What happens when you `cargo run` it with the default `dev` profile?
+'''
+prompt.distractors = [
+  "It prints `100000000`: Rust guarantees tail-call elimination, so the recursion uses constant stack space",
+  "It panics with a \"stack overflow\" message, which can be caught and handled like any other panic",
+  "It fails to compile: the compiler rejects recursion it cannot prove to be shallow",
+]
+answer.answer = "The process aborts with a stack overflow: this is not a panic, and cannot be caught"
+context = '''
+Rust does not guarantee tail-call elimination, and this call is not even in tail position (`1 + …` runs after it returns). In `dev`, each call uses a stack frame, so 100 million calls exhaust the stack and the process aborts ("fatal runtime error: stack overflow"). In `release`, the optimizer may happen to turn it into a loop; do not rely on that. For unbounded depth, write a loop.
+'''
+id = "3a47532a-6474-48ae-9d87-f2747286ae3c"
+
+[[questions]]
+type = "Tracing"
+prompt.program = '''
+fn show(n: i32) -> i32 { n }
+fn show(n: i32, m: i32) -> i32 { n + m }
+
+fn main() {
+    println!("{}", show(1));
+}
+'''
+answer.doesCompile = false
+answer.lineNumber = 2
+context = '''
+Rust has no function overloading, not even by number of parameters: a second `show` in the same module is a duplicate definition (E0428, "the name `show` is defined multiple times"). Use different names, such as `new` and `with_capacity`, or traits.
+'''
+id = "fd5855e0-bfa8-4d64-8ee8-675e2ffee5eb"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = '''
+Which function declarations compile? Select all that apply.
+'''
+prompt.distractors = [
+  "`fn f(0: i32) {}`",
+  "`fn f(x: i32, x: i32) {}`",
+]
+answer.answer = [
+  "`fn f((a, b): (i32, i32)) {}`",
+  "`fn f(_: i32) {}`",
+  "`fn f(mut x: i32) {}`",
+]
+context = '''
+Each parameter is a pattern, as on the left of `let`, so it can destructure a tuple, ignore the value with `_`, or bind with `mut`. The pattern must be irrefutable: `0` does not match every `i32` (E0005). One parameter list cannot bind the same name twice (E0415).
+'''
+id = "048872d9-9477-4963-8d60-0118b099d06c"
+
+[[questions]]
+type = "Tracing"
+prompt.program = '''
+fn sub(a: i32, b: i32) -> i32 {
+    a - b
+}
+
+fn main() {
+    let mut n = 1;
+    let r = sub({ n += 1; n }, { n *= 10; n });
+    println!("{}", r);
+}
+'''
+answer.doesCompile = true
+answer.stdout = "-18"
+context = '''
+Rust evaluates arguments from left to right; unlike in C, the order is guaranteed. The first block sets `n` to `2` and yields `2`; the second sets `n` to `20` and yields `20`. So `r` is `2 - 20`, which is `-18`.
+'''
+id = "38d04249-a211-4420-9e65-28ff9ef87a88"
