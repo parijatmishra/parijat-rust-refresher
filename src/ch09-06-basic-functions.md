@@ -74,7 +74,7 @@ fn unused(_x: i32) {}                        // `_x`: unused, no warning
 # unused(0);
 ```
 
-```rust,ignore
+```rust,compile_fail
 fn zero(0: i32) {}          // ERROR E0005: refutable pattern in function argument
 fn twice(x: i32, x: i32) {} // ERROR E0415: identifier `x` is bound more than once
 fn warn(x: i32) {}          // warning: unused variable: `x`
@@ -161,7 +161,7 @@ Other common bodies: `panic!(…)` with a formatted message, and a `loop` with n
 **Gotcha: every path must diverge.** An `if` without `else` can finish
 normally, with type `()`:
 
-```rust,ignore
+```rust,compile_fail
 fn stop(n: i32) -> ! {
     if n > 0 { panic!("{n}") }   // ERROR E0317: `if` may be missing an `else` clause
 }
@@ -187,7 +187,7 @@ fn twice(n: i32) -> i32 { n * 2 }
 A nested function is a private helper, not a closure. It can use other items,
 but not the local variables of the enclosing function:
 
-```rust,ignore
+```rust,compile_fail
 fn main() {
     let base = 10;
     fn add(n: i32) -> i32 { n + base } // ERROR E0434: can't capture dynamic environment in a fn item
@@ -281,7 +281,7 @@ function has wrong type"); read program arguments with `std::env::args()` (see
 `Result<(), E>`, or a `std::process::ExitCode` (see [Error
 Handling](ch16-error-handling.md)), but not an integer:
 
-```rust,ignore
+```rust,compile_fail
 fn main() -> i32 { 0 } // ERROR E0277: `main` has invalid return type `i32`
 ```
 
