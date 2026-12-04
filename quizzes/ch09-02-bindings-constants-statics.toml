@@ -94,6 +94,31 @@ Assignment is an expression of type `()`, not of the assigned value. `y = 5` sto
 id = "8bf248fd-45e3-402c-9c9f-fa1caf5f153e"
 
 [[questions]]
+type = "Tracing"
+prompt.program = '''
+const LIMIT: i32 = 5;
+
+fn main() {
+    let a = 1;
+    {
+        let b = a + 1;
+        println!("{}", b * LIMIT);
+        const LIMIT: i32 = 10;
+    }
+    println!("{}", a * LIMIT);
+}
+'''
+answer.doesCompile = true
+answer.stdout = '''
+20
+5
+'''
+context = '''
+An item such as `const` is visible in its whole enclosing block, even before its declaration. So the inner `LIMIT` hides the outer one everywhere in the block, and line 7 reads 10. A variable would be visible only after its `let`, so line 7 would read the outer value. The inner `LIMIT` ends at the block's `}`, so line 10 reads the module-level `LIMIT`, which is 5.
+'''
+id = "cd03f57e-cd4b-4584-8738-8d50bdc59ccd"
+
+[[questions]]
 type = "ShortAnswer"
 prompt.prompt = '''
 In `String::from("abc").len()`, `len` needs a place (memory location) to borrow, but `String::from("abc")` is a value expression. What does Rust create to hold the value? Type one word.

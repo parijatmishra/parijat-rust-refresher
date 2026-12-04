@@ -65,21 +65,44 @@ Expressions](ch09-01-statements-expressions.md)):
 let a = (let b = 1); // ERROR: expected expression, found `let` statement
 ```
 
-**Scope.** A block `{ … }` opens a scope. Names declared inside it end at the
-closing `}`, and their values are dropped there:
+`let` is allowed only in a function: at module level, use `const` or `static`.
+
+## Scope and Shadowing
+
+A name's *scope* is the region of code where the name can be used. Scopes are
+lexical: each block opens one, and the names declared in it end at its closing
+`}`. Blocks include a bare `{ … }`, a function body, each `if`/`else` branch, a
+loop body, a `match` arm, an `unsafe { … }` block, and a labeled block.
+
+| Name         | Declared by                              | Visible in                                               |
+| ------------ | ---------------------------------------- | -------------------------------------------------------- |
+| Variable     | `let`                                    | from *after* the `let` statement to the end of its block |
+| Parameter    | `fn f(x: T)`                             | the whole function body                                  |
+| Pattern name | a `match` arm, a `for` loop              | that arm or loop body                                    |
+| Item         | `fn`, `const`, `static`, `struct`, `use` | the whole enclosing block or module, even before it      |
+
+For `if let` and `while let`, see [Patterns](ch13-patterns.md).
 
 ```rust
 let a = 1;
+// let c = d;          // ERROR E0425: `d` is not declared yet
+let d = 0;
 {
-    let b = 2;          // `b` exists only inside this block
-    assert_eq!(a + b, 3);
-}                       // `b` ends here; its value is dropped
+    let b = a + 1;      // names from outer blocks are visible inside
+    assert!(b < LIMIT); // an item: visible before its declaration...
+    const LIMIT: i32 = 10; // ...but only inside this block
+}                       // `b` and `LIMIT` end here
 // assert_eq!(b, 2);    // ERROR E0425: cannot find value `b` in this scope
 ```
 
+A nested `fn` is an item, not a closure: it can use items in scope, but not the
+local variables of the enclosing function (see [Functions Are
+Items](ch09-06-basic-functions.md#functions-are-items)).
+
 **Shadowing.** A later `let` with the same name creates a *new* variable. It hides
-the old one and does not change it. Use it to change the type, or to make a
-variable immutable once setup is done:
+the old one and does not change it. The new name is in scope only after its
+`let`, so in `let x = x + 1;` the right side reads the old `x`. Use shadowing to
+change the type, or to make a variable immutable once setup is done:
 
 ```rust
 let input = " 42 ";
@@ -107,7 +130,44 @@ assert_eq!(*r, 1);
 assert_eq!(x, 2);
 ```
 
-`let` is allowed only in a function: at module level, use `const` or `static`.
+**Drop at end of scope.** At the closing `}`, the block's variables are dropped
+in *reverse* order of declaration, including shadowed ones. A variable whose
+value was moved out is not dropped (see [Ownership](ch10-ownership.md)). For
+temporaries and `let _`, see [Places, Values, and
+Temporaries](#places-values-and-temporaries). Here `impl Drop` runs code when a
+value is dropped (see [Traits](ch18-traits.md)):
+
+```rust
+struct Noisy(&'static str);
+
+impl Drop for Noisy {
+    fn drop(&mut self) { println!("drop {}", self.0) }
+}
+
+fn main() {
+    let _a = Noisy("a");
+    let x = Noisy("x1");
+    let x = Noisy("x2");  // shadows: "x1" is hidden, not dropped
+    {
+        let _c = Noisy("c");
+    }                      // prints "drop c"
+    println!("{}", x.0);   // prints "x2"
+}                          // prints "drop x2", "drop x1", "drop a"
+```
+
+**Gotcha: a borrow can end before its scope does.** The borrow checker tracks
+the last *use* of a reference, not the end of its scope:
+
+```rust
+let mut s = String::from("a");
+let r = &s;
+assert_eq!(r, "a"); // last use of `r`: the borrow ends here
+s.push('b');        // OK, although `r` is still in scope
+// assert_eq!(r, "a"); // with this use, `s.push` is ERROR E0502
+assert_eq!(s, "ab");
+```
+
+For how long references may live, see [Lifetimes](ch19-lifetimes.md).
 
 ## Places, Values, and Temporaries
 
@@ -220,13 +280,13 @@ fn main() {
 }
 ```
 
-## Mutable Statics: `statuc mut`
+## Mutable Statics: `static mut`
 
 `static mut` makes the static itself mutable. Every read and write needs
 `unsafe`, because the compiler cannot rule out a data race. Since edition
 2024, creating any reference to a `static mut` is a compile error; since
 `println!` takes references, you can't safely `println!` a `static mut`.
->
+
 ```rust
 static mut HITS: u32 = 0;
 unsafe { HITS += 1; }         // OK: no reference taken

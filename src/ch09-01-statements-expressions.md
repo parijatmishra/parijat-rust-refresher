@@ -8,10 +8,10 @@ Control Flow](ch09-05-basic-control-flow.md)), is an expression with a value.
 There are only a few kinds of statement, and they mostly exist to sequence
 expressions.
 
-|            | Has a value         | Examples                                            |
-| ---------- | ------------------- | --------------------------------------------------- |
-| Expression | yes: maybe `()`/`!` | `5`, `x + 1`, `f(x)`, `y = 2`, `{ let t = 1; t }`   |
-| Statement  | no                  | `let x = 5;`, `fn f() {}`, `x + 1;`, `;`            |
+|            | Has a value         | Examples                                          |
+| ---------- | ------------------- | ------------------------------------------------- |
+| Expression | yes: maybe `()`/`!` | `5`, `x + 1`, `f(x)`, `y = 2`, `{ let t = 1; t }` |
+| Statement  | no                  | `let x = 5;`, `fn f() {}`, `x + 1;`, `;`          |
 
 ## Expressions
 
@@ -34,12 +34,12 @@ Statics](ch09-02-bindings-constants-statics.md).
 
 A statement is executed for its effect and has no value. There are four kinds:
 
-| Kind                 | Example                                        | Notes                                                   |
-| -------------------- | ---------------------------------------------- | ------------------------------------------------------- |
-| `let` declaration    | `let x = 5;`                                   | The `;` is part of `let`. `let` is not an expression.   |
-| Item declaration     | `fn helper() {}`, `struct P;`, `use std::fmt;` | Visible in the whole enclosing block, even before it.   |
-| Expression statement | `x += 1;`, `v.push(3);`, `println!("hi");`     | Evaluates the expression and discards its value.        |
-| Empty statement      | `;`                                            | Does nothing.                                           |
+| Kind                 | Example                                        | Notes                                                 |
+| -------------------- | ---------------------------------------------- | ----------------------------------------------------- |
+| `let` declaration    | `let x = 5;`                                   | The `;` is part of `let`. `let` is not an expression. |
+| Item declaration     | `fn helper() {}`, `struct P;`, `use std::fmt;` | Visible in the whole enclosing block, even before it. |
+| Expression statement | `x += 1;`, `v.push(3);`, `println!("hi");`     | Evaluates the expression and discards its value.      |
+| Empty statement      | `;`                                            | Does nothing.                                         |
 
 **Block-like expressions need no `;`.** Blocks and control-flow expressions
 (`if`, `match`, `loop`, `while`, `for`) can be statements without a trailing
@@ -67,8 +67,7 @@ Statics](ch09-02-bindings-constants-statics.md).
 
 A block `{ … }` holds zero or more statements, followed by an optional *tail
 expression*: a final expression with no `;`. The block's value is the tail
-expression, or `()` if there is none. A block is also a scope (see [Bindings,
-Constants, and Statics](ch09-02-bindings-constants-statics.md)).
+expression, or `()` if there is none.
 
 ```rust
 let y = {
