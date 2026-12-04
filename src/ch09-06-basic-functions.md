@@ -7,7 +7,7 @@ expression is the return value (see [Block
 Expressions](ch09-01-statements-expressions.md#block-expressions)). This lesson
 uses only parameters of simple types such as integers, `bool`, and `char`. For
 reference parameters (`&T`, `&mut T`) and what passing a `String` does, see
-[Ownership](ch10-ownership.md).
+[Ownership](ch10-memory-management.md).
 
 | Form                          | Meaning                                                     |
 | ----------------------------- | ----------------------------------------------------------- |

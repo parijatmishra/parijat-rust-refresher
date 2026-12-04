@@ -25,7 +25,7 @@
   - [Basic Operations](ch09-04-basic-operations.md)
   - [Basic Control Flow](ch09-05-basic-control-flow.md)
   - [Basic Functions](ch09-06-basic-functions.md)
-- [Ownership](ch10-ownership.md)
+- [Ownership](ch10-memory-management.md)
 - [Structs](ch11-structs.md)
 - [Enums](ch12-enums.md)
 - [Patterns](ch13-patterns.md)

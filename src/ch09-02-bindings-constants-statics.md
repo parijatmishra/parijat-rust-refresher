@@ -132,7 +132,7 @@ assert_eq!(x, 2);
 
 **Drop at end of scope.** At the closing `}`, the block's variables are dropped
 in *reverse* order of declaration, including shadowed ones. A variable whose
-value was moved out is not dropped (see [Ownership](ch10-ownership.md)). For
+value was moved out is not dropped (see [Ownership](ch10-memory-management.md)). For
 temporaries and `let _`, see [Places, Values, and
 Temporaries](#places-values-and-temporaries). Here `impl Drop` runs code when a
 value is dropped (see [Traits](ch18-traits.md)):

@@ -315,7 +315,7 @@ let x = a[i];           // panics: index out of bounds: the len is 3 but the ind
 ```
 
 An array is a value, not a pointer: `let b = a;` copies the whole array if `T`
-is `Copy`, and moves it otherwise (see [Ownership](ch10-ownership.md)). For a
+is `Copy`, and moves it otherwise (see [Ownership](ch10-memory-management.md)). For a
 size known only at run time, use a `Vec` (see [Vec](ch14-vec.md)). To view
 part of an array, use a slice such as `&a[1..]` (see [Dynamically Sized
 Types](ch27-dynamically-sized-types.md)).

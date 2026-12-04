@@ -348,7 +348,7 @@ Prefer these to `for i in 0..a.len() { … a[i] … }`: indexing checks bounds, 
 Clippy flags the loop (`needless_range_loop`).
 
 For `for x in &a` and `for x in &mut a`, and for what `for x in a` does to a
-non-`Copy` array, see [Ownership](ch10-ownership.md). For `iter`, `iter_mut`,
+non-`Copy` array, see [Ownership](ch10-memory-management.md). For `iter`, `iter_mut`,
 and `into_iter`, see [Iterators](ch22-iterators.md).
 
 ## Labeled Blocks
