@@ -47,15 +47,24 @@ Note:
 4. Build, check, and try the quiz in a browser. Confirm you can find its review
    links before answering.
 
-## Diagrams
+## Code Examples
 
-Draft Graphviz DOT by hand or with an LLM. Keep files directly in `diagrams/`
-with topic-prefixed names, such as `ownership-shared-borrow.dot`. Use readable
-labels and clear arrows. Give the graph a light background if dark labels would
-disappear in a dark theme.
+Small code snippets and even single file code examples that don't require
+external crates should be included **in-line** in the mdbook source. Sometimes,
+we need multi-file code examples. See [CODE EXAMPLES](CODE_EXAMPLES.md) for
+instructions on how to create and test code in `examples/`, and how to include
+them.
+
+## Illustrations
+
+Draft Graphviz DOT by hand or with an LLM. Put each file directly in
+`diagrams/`, with a topic prefix, such as `ownership-move.dot`. Always use a
+white background and dark text: set `graph [bgcolor="white"]` and keep text and
+lines black or dark gray, so the diagram stays readable in dark themes. Use
+readable labels and clear arrows.
 
 In a lesson, link to the rendered SVG:
-`![Description](diagrams/ownership-shared-borrow.svg)`. Run
-`scripts/build_book.sh`: it renders every DOT file, then builds the book.
-Preview the chapter at reading width in both light and dark themes. Commit only
-the DOT file; the SVGs are generated.
+`![Description](diagrams/ownership-move.svg)`. Run `scripts/build_book.sh`: it
+renders every DOT file to `src/diagrams/`, then builds the book. `mdbook serve`
+does not render diagrams. Preview the chapter at reading width in both light
+and dark themes. Commit only the DOT file; the SVGs are generated.
