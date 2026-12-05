@@ -1,11 +1,38 @@
 # Ownership and Borrowing
 
-Rust promises *safety*: a program without `unsafe` has no *undefined behavior*
-(UB). UB is an operation whose result the language does not define. The
-compiler assumes UB never happens, so a program with UB may crash, corrupt
-data, or seem to work until it doesn't. Memory corruption is one kind of UB
-(others: data races, invalid values such as a `bool` that is neither 0 nor 1).
-Ownership and borrowing are the rules by which the compiler rules it out.
+Rust promises *safety*: a program without `unsafe` code has no *undefined
+behavior* (UB), that is, no operation whose result the language leaves
+undefined. This assumes that the compiler, and the `unsafe` code inside the
+libraries the program uses (including the standard library), have no bugs.
+Such a program never reads uninitialized memory, never uses memory after it is
+freed, never frees memory twice, and never follows a dangling reference. The
+compiler rejects most violations at compile time. A few, such as an
+out-of-bounds index, are checked at run time and *panic*: the program stops in
+a defined way instead of corrupting memory. Ownership and borrowing are the
+compile-time rules behind this promise.
+
+The `unsafe` keyword unlocks five operations that the compiler cannot check:
+dereferencing a raw pointer, calling an `unsafe` function (including C
+functions through FFI), accessing a mutable `static`, accessing a field of a
+`union`, and implementing an `unsafe` trait. Everything else is still checked:
+the borrow checker still checks references inside an `unsafe` block. For the
+five operations, the programmer takes over the compiler's job. For example, a
+raw pointer that is dereferenced must point to live, initialized, aligned
+memory, and must not alias a live `&mut`. A mistake is UB, and the damage can
+appear far away, in safe code. The usual practice is to keep `unsafe` code
+small and wrap it in a safe API, as `Vec` and `String` do.
+
+Memory corruption is not the only kind of UB. A *data race* (two threads
+access the same memory at the same time, at least one writes, and nothing
+synchronizes them) is also UB. Safe Rust prevents it with the same ownership
+rules plus the `Send` and `Sync` traits (see [Threads](ch28-threads.md)).
+
+Some bugs are not UB in Rust, and safe Rust allows them. For example:
+
+- memory leaks (for example, `Box::leak`, or a cycle of `Rc`s), deadlocks,
+integer overflow (it panics in debug builds and wraps in release builds)
+- logic errors: the program *implements* a different logic than what the
+  programmer's intention was.
 
 ## Causes of Memory Corruption
 
@@ -69,5 +96,3 @@ assert xs == [4]         # 4 was skipped
 | Double free              | single ownership: one owner per value; a move invalidates the source             |
 | Use after free           | borrow checking: a reference must not outlive the data it points to              |
 | Mutation through aliases | borrowing rules: many shared (`&`) or one mutable (`&mut`) reference, never both |
-
-Not prevented: memory leaks (safe in Rust) and logic errors.
