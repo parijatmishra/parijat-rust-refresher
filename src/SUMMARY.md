@@ -25,7 +25,7 @@
   - [Basic Operations](ch09-04-basic-operations.md)
   - [Basic Control Flow](ch09-05-basic-control-flow.md)
   - [Basic Functions](ch09-06-basic-functions.md)
-- [Ownership and Borrowing](ch10-memory-management.md)
+- [Ownership and Borrowing](ch10-ownership-borrowing.md)
   - [Stack, Heap, and Drop](ch10-01-stack-heap-drop.md)
   - [Move, Clone, and Copy](ch10-02-move-clone-copy.md)
   - [References and Borrowing](ch10-03-references-borrowing.md)
