@@ -31,6 +31,8 @@ drop does to memory.
    `f1:s1 -> h1:start`.
 5. Show a moved variable in gray, with its name struck out and value `moved`.
    Show freed heap memory as a gray, dashed table headed `Heap (freed)`.
+   Show a variable that went out of scope as a blank row with no border, in its
+   old position (see below).
 6. Keep each diagram to two or three points and a few variables.
 7. Always use a white background (`graph [bgcolor="white"]`) and black or dark
    gray text and lines.
@@ -62,6 +64,20 @@ Moved variable row:
 
 Freed heap table:
 `<table border="1" style="dashed" cellborder="0" cellspacing="0" cellpadding="4" color="gray40">`.
+
+Out-of-scope variable row (keeps a port for the freed heap table):
+`<tr><td border="0" port="a"></td><td border="0"></td></tr>`. Link it with
+`f2:a -> h2a [style=invis];`. An invisible edge from the whole frame
+(`f2 -> h2a`) lets Graphviz put the freed table above live ones; `ordering=out`
+and `rank=same` do not fix this.
+
+Several frames (a call in progress): draw one stack table, with a gray header
+row per frame, caller first (`Stack: main`, then `Stack: plus_one`). Separate
+frame nodes in one cluster are laid out side by side or in either order.
+
+Several points on one line, such as the drops at a `}`: mark the line
+`// L2: … ; L3: …`, and say in each cluster label what happens at that step,
+for example `L2 } first: drop b`.
 
 If a cluster has no pointer edge, add an invisible edge from the frame to the
 heap node to keep the heap to the right of the stack.

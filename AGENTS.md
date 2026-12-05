@@ -11,6 +11,14 @@
 <context>
   The structure of the project is described in `README.md`. How the build system works is described in `BUILD.md`---read it only if you need to modify the build/check files. How to include code examples in lessons is described in `CODE_EXAMPLES.md`---read it only if you need to create exernal code and include them in chapters.
 </context>
+<build>
+  Run `scripts/build_book.sh` with its output captured to a log, then check the
+  exit status and scan for problems:
+  `scripts/build_book.sh >/tmp/build_book.log 2>&1; echo "exit $?"; rg -i "warn|error|fail" /tmp/build_book.log`.
+  Then use `head`, `tail`, or `rg` on the log to find the build status,
+  warnings, and failures. Exit 0 means success. `rg` also matches chapter
+  names, such as "Error Handling"; ignore those lines.
+</build>
 <deferred>
   <defferred-1>src/SUMMARY.md and src/01-intro.md mention src/02-index.md, which is currently empty. Ignore this file for now. I will explicitly ask you to consider it, once much of the book content is done.</defferred-1>
 </deferred>
