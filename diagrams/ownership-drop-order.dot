@@ -1,20 +1,25 @@
 digraph ownership_drop_order {
-    graph [rankdir=LR, bgcolor="white", fontname="Helvetica"];
+    graph [rankdir=LR, newrank=true, bgcolor="white", fontname="Helvetica"];
     node  [shape=plain, fontname="Helvetica", fontsize=11];
     edge  [arrowsize=0.7];
 
+    // Stack points vertically: one column for stack frames, one for heap.
+    // List each rank bottom point first; dot draws the first-seen node lowest.
+    { rank=same; f3; f2; f1; }
+    { rank=same; h3b; h3a; h2b; h2a; h1b; h1a; }
+
     subgraph cluster_l1 {
-        label=<<b>L1</b> <font face="Courier">assert_eq!(*a + *b, total);</font>>;
+        label=<<table border="0" cellpadding="0" cellspacing="0"><tr><td width="250" align="left"><b>L1</b> <font face="Courier">assert_eq!(*a + *b, total);</font></td></tr></table>>;
         labeljust=l; style=dashed; color="gray60";
-        f1 [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+        f1 [label=<<table width="72" border="0" cellborder="1" cellspacing="0" cellpadding="4">
             <tr><td colspan="2" bgcolor="gray90"><b>Stack: main</b></td></tr>
             <tr><td>total</td><td>3</td></tr>
             <tr><td>a</td><td port="a">●</td></tr>
             <tr><td>b</td><td port="b">●</td></tr></table>>];
-        h1a [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+        h1a [label=<<table width="74" border="0" cellborder="1" cellspacing="0" cellpadding="4">
             <tr><td bgcolor="lightyellow"><b>Heap</b></td></tr>
             <tr><td port="start">1</td></tr></table>>];
-        h1b [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+        h1b [label=<<table width="74" border="0" cellborder="1" cellspacing="0" cellpadding="4">
             <tr><td bgcolor="lightyellow"><b>Heap</b></td></tr>
             <tr><td port="start">2</td></tr></table>>];
         f1:a -> h1a:start;
@@ -22,17 +27,17 @@ digraph ownership_drop_order {
     }
 
     subgraph cluster_l2 {
-        label=<<b>L2</b> <font face="Courier">}</font> first: drop <font face="Courier">b</font>>;
+        label=<<table border="0" cellpadding="0" cellspacing="0"><tr><td width="250" align="left"><b>L2</b> <font face="Courier">}</font> first: drop <font face="Courier">b</font></td></tr></table>>;
         labeljust=l; style=dashed; color="gray60";
-        f2 [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+        f2 [label=<<table width="72" border="0" cellborder="1" cellspacing="0" cellpadding="4">
             <tr><td colspan="2" bgcolor="gray90"><b>Stack: main</b></td></tr>
             <tr><td>total</td><td>3</td></tr>
             <tr><td>a</td><td port="a">●</td></tr>
             <tr><td border="0" port="b"></td><td border="0"></td></tr></table>>];
-        h2a [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+        h2a [label=<<table width="74" border="0" cellborder="1" cellspacing="0" cellpadding="4">
             <tr><td bgcolor="lightyellow"><b>Heap</b></td></tr>
             <tr><td port="start">1</td></tr></table>>];
-        h2b [label=<<table border="1" style="dashed" cellborder="0" cellspacing="0" cellpadding="4" color="gray40">
+        h2b [label=<<table width="74" border="1" style="dashed" cellborder="0" cellspacing="0" cellpadding="4" color="gray40">
             <tr><td><font color="gray40"><b>Heap (freed)</b></font></td></tr>
             <tr><td><font color="gray40">2</font></td></tr></table>>];
         f2:a -> h2a:start;
@@ -40,23 +45,20 @@ digraph ownership_drop_order {
     }
 
     subgraph cluster_l3 {
-        label=<<b>L3</b> <font face="Courier">}</font> then: drop <font face="Courier">a</font>>;
+        label=<<table border="0" cellpadding="0" cellspacing="0"><tr><td width="250" align="left"><b>L3</b> <font face="Courier">}</font> then: drop <font face="Courier">a</font></td></tr></table>>;
         labeljust=l; style=dashed; color="gray60";
-        f3 [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+        f3 [label=<<table width="72" border="0" cellborder="1" cellspacing="0" cellpadding="4">
             <tr><td colspan="2" bgcolor="gray90"><b>Stack: main</b></td></tr>
             <tr><td>total</td><td>3</td></tr>
             <tr><td border="0" port="a"></td><td border="0"></td></tr>
             <tr><td border="0" port="b"></td><td border="0"></td></tr></table>>];
-        h3a [label=<<table border="1" style="dashed" cellborder="0" cellspacing="0" cellpadding="4" color="gray40">
+        h3a [label=<<table width="74" border="1" style="dashed" cellborder="0" cellspacing="0" cellpadding="4" color="gray40">
             <tr><td><font color="gray40"><b>Heap (freed)</b></font></td></tr>
             <tr><td><font color="gray40">1</font></td></tr></table>>];
-        h3b [label=<<table border="1" style="dashed" cellborder="0" cellspacing="0" cellpadding="4" color="gray40">
+        h3b [label=<<table width="74" border="1" style="dashed" cellborder="0" cellspacing="0" cellpadding="4" color="gray40">
             <tr><td><font color="gray40"><b>Heap (freed)</b></font></td></tr>
             <tr><td><font color="gray40">2</font></td></tr></table>>];
         f3:a -> h3a [style=invis];
         f3:b -> h3b [style=invis];
     }
-
-    h1a -> f2 [style=invis];
-    h2a -> f3 [style=invis];
 }

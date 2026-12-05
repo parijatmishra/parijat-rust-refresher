@@ -1,12 +1,16 @@
 digraph ownership_stack_frames {
-    graph [rankdir=LR, bgcolor="white", fontname="Helvetica"];
+    graph [rankdir=LR, newrank=true, bgcolor="white", fontname="Helvetica"];
     node  [shape=plain, fontname="Helvetica", fontsize=11];
     edge  [arrowsize=0.7];
 
+    // Stack points vertically: one column for stack frames.
+    // List the rank bottom point first; dot draws the first-seen node lowest.
+    { rank=same; f2; f1; }
+
     subgraph cluster_l1 {
-        label=<<b>L1</b> <font face="Courier">x + 1</font>>;
+        label=<<table border="0" cellpadding="0" cellspacing="0"><tr><td width="190" align="left"><b>L1</b> <font face="Courier">x + 1</font></td></tr></table>>;
         labeljust=l; style=dashed; color="gray60";
-        f1 [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+        f1 [label=<<table width="94" border="0" cellborder="1" cellspacing="0" cellpadding="4">
             <tr><td colspan="2" bgcolor="gray90"><b>Stack: main</b></td></tr>
             <tr><td>n</td><td>5</td></tr>
             <tr><td colspan="2" bgcolor="gray90"><b>Stack: plus_one</b></td></tr>
@@ -14,13 +18,11 @@ digraph ownership_stack_frames {
     }
 
     subgraph cluster_l2 {
-        label=<<b>L2</b> <font face="Courier">let y = plus_one(n);</font>>;
+        label=<<table border="0" cellpadding="0" cellspacing="0"><tr><td width="190" align="left"><b>L2</b> <font face="Courier">let y = plus_one(n);</font></td></tr></table>>;
         labeljust=l; style=dashed; color="gray60";
-        f2 [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+        f2 [label=<<table width="94" border="0" cellborder="1" cellspacing="0" cellpadding="4">
             <tr><td colspan="2" bgcolor="gray90"><b>Stack: main</b></td></tr>
             <tr><td>n</td><td>5</td></tr>
             <tr><td>y</td><td>6</td></tr></table>>];
     }
-
-    f1 -> f2 [style=invis];
 }

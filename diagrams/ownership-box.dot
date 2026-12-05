@@ -1,19 +1,24 @@
 digraph ownership_box {
-    graph [rankdir=LR, bgcolor="white", fontname="Helvetica"];
+    graph [rankdir=LR, newrank=true, bgcolor="white", fontname="Helvetica"];
     node  [shape=plain, fontname="Helvetica", fontsize=11];
     edge  [arrowsize=0.7];
 
+    // Stack points vertically: one column for stack frames, one for heap.
+    // List each rank bottom point first; dot draws the first-seen node lowest.
+    { rank=same; f2; f1; }
+    { rank=same; h2a; h2x; h1a; h1x; }
+
     subgraph cluster_l1 {
-        label=<<b>L1</b> <font face="Courier">let a = Box::new([1, 2, 3]);</font>>;
+        label=<<table border="0" cellpadding="0" cellspacing="0"><tr><td width="260" align="left"><b>L1</b> <font face="Courier">let a = Box::new([1, 2, 3]);</font></td></tr></table>>;
         labeljust=l; style=dashed; color="gray60";
-        f1 [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+        f1 [label=<<table width="72" border="0" cellborder="1" cellspacing="0" cellpadding="4">
             <tr><td colspan="2" bgcolor="gray90"><b>Stack: main</b></td></tr>
             <tr><td>x</td><td port="x">●</td></tr>
             <tr><td>a</td><td port="a">●</td></tr></table>>];
-        h1x [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+        h1x [label=<<table width="74" border="0" cellborder="1" cellspacing="0" cellpadding="4">
             <tr><td bgcolor="lightyellow"><b>Heap</b></td></tr>
             <tr><td port="start">5</td></tr></table>>];
-        h1a [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+        h1a [label=<<table width="74" border="0" cellborder="1" cellspacing="0" cellpadding="4">
             <tr><td colspan="3" bgcolor="lightyellow"><b>Heap</b></td></tr>
             <tr><td port="start">1</td><td>2</td><td>3</td></tr></table>>];
         f1:x -> h1x:start;
@@ -21,21 +26,19 @@ digraph ownership_box {
     }
 
     subgraph cluster_l2 {
-        label=<<b>L2</b> <font face="Courier">}</font>>;
+        label=<<table border="0" cellpadding="0" cellspacing="0"><tr><td width="260" align="left"><b>L2</b> <font face="Courier">}</font></td></tr></table>>;
         labeljust=l; style=dashed; color="gray60";
-        f2 [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+        f2 [label=<<table width="72" border="0" cellborder="1" cellspacing="0" cellpadding="4">
             <tr><td colspan="2" bgcolor="gray90"><b>Stack: main</b></td></tr>
             <tr><td>x</td><td port="x">●</td></tr>
             <tr><td border="0" port="a"></td><td border="0"></td></tr></table>>];
-        h2x [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+        h2x [label=<<table width="74" border="0" cellborder="1" cellspacing="0" cellpadding="4">
             <tr><td bgcolor="lightyellow"><b>Heap</b></td></tr>
             <tr><td port="start">5</td></tr></table>>];
-        h2a [label=<<table border="1" style="dashed" cellborder="0" cellspacing="0" cellpadding="4" color="gray40">
+        h2a [label=<<table width="74" border="1" style="dashed" cellborder="0" cellspacing="0" cellpadding="4" color="gray40">
             <tr><td colspan="3"><font color="gray40"><b>Heap (freed)</b></font></td></tr>
             <tr><td><font color="gray40">1</font></td><td><font color="gray40">2</font></td><td><font color="gray40">3</font></td></tr></table>>];
         f2:x -> h2x:start;
         f2:a -> h2a [style=invis];
     }
-
-    h1a -> f2 [style=invis];
 }
