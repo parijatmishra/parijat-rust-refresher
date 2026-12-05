@@ -99,10 +99,11 @@ A nested `fn` is an item, not a closure: it can use items in scope, but not the
 local variables of the enclosing function (see [Functions Are
 Items](ch09-06-basic-functions.md#functions-are-items)).
 
-**Shadowing.** A later `let` with the same name creates a *new* variable. It hides
-the old one and does not change it. The new name is in scope only after its
-`let`, so in `let x = x + 1;` the right side reads the old `x`. Use shadowing to
-change the type, or to make a variable immutable once setup is done:
+**Shadowing.** A later `let` with the same name creates a *new* variable. It
+hides the old one and does not change it. The new name is in scope only after
+its `let`, so in `let x = x + 1;` the right side reads the old `x`. Use
+shadowing to change the type, or to make a variable immutable once setup is
+done:
 
 ```rust
 let input = " 42 ";
@@ -132,7 +133,8 @@ assert_eq!(x, 2);
 
 **Drop at end of scope.** At the closing `}`, the block's variables are dropped
 in *reverse* order of declaration, including shadowed ones. A variable whose
-value was moved out is not dropped (see [Ownership](ch10-memory-management.md)). For
+value was moved out is not dropped (see [Move, Clone, and
+Copy](ch10-02-move-clone-copy.md)). For
 temporaries and `let _`, see [Places, Values, and
 Temporaries](#places-values-and-temporaries). Here `impl Drop` runs code when a
 value is dropped (see [Traits](ch18-traits.md)):

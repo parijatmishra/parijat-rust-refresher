@@ -6,8 +6,9 @@ A function is an item declared with `fn`. Its body is a block, whose tail
 expression is the return value (see [Block
 Expressions](ch09-01-statements-expressions.md#block-expressions)). This lesson
 uses only parameters of simple types such as integers, `bool`, and `char`. For
-reference parameters (`&T`, `&mut T`) and what passing a `String` does, see
-[Ownership](ch10-memory-management.md).
+reference parameters (`&T`, `&mut T`), see [References and
+Borrowing](ch10-03-references-borrowing.md). For what passing a `String` does,
+see [Move, Clone, and Copy](ch10-02-move-clone-copy.md).
 
 | Form                          | Meaning                                                     |
 | ----------------------------- | ----------------------------------------------------------- |
@@ -275,10 +276,10 @@ be variadic.
 
 ## `main`
 
-A binary crate's entry point is `fn main()`. It takes no parameters (E0580: "`main`
-function has wrong type"); read program arguments with `std::env::args()` (see
-[Program Arguments](ch32-program-arguments.md)). It may return `()`, a
-`Result<(), E>`, or a `std::process::ExitCode` (see [Error
+A binary crate's entry point is `fn main()`. It takes no parameters (E0580:
+"`main` function has wrong type"); read program arguments with
+`std::env::args()` (see [Program Arguments](ch32-program-arguments.md)). It may
+return `()`, a `Result<(), E>`, or a `std::process::ExitCode` (see [Error
 Handling](ch16-error-handling.md)), but not an integer:
 
 ```rust,compile_fail

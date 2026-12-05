@@ -3,8 +3,8 @@
 {{#quiz ../quizzes/ch09-03-basic-data-types.toml}}
 
 This lesson covers the built-in types and how to write their literals.
-Operations on them (arithmetic, comparison, `as` casts, overflow) are in
-[Basic Operations](ch09-04-basic-operations.md).
+Operations on them (arithmetic, comparison, `as` casts, overflow) are in [Basic
+Operations](ch09-04-basic-operations.md).
 
 | Kind    | Types                                          | Literals                             | Default type  |
 | ------- | ---------------------------------------------- | ------------------------------------ | ------------- |
@@ -19,7 +19,7 @@ Operations on them (arithmetic, comparison, `as` casts, overflow) are in
 *Default type* is the type a literal gets when nothing else fixes it.
 
 Slices (`&[T]`, `&str`) are references into arrays and strings; see
-[Vec](ch14-vec.md), [String](ch15-string.md), and [Dynamically Sized
+[Slices](ch10-04-slices.md), [String](ch15-string.md), and [Dynamically Sized
 Types](ch27-dynamically-sized-types.md).
 
 ## Booleans
@@ -263,9 +263,10 @@ assert_eq!(size_of::<()>(), 0);
 ```
 
 **Gotcha: most standard traits stop at 12 elements.** `Debug`, `PartialEq`,
-`Ord`, `Hash`, `Default`, and others are implemented only for tuples of up to
-12 elements (`Clone` and `Copy` work for any length). `println!("{:?}", t)` fails with E0277 for a 13-tuple. Use a struct
-instead (see [Structs](ch11-structs.md)).
+`Ord`, `Hash`, `Default`, and others are implemented only for tuples of up to 12
+elements (`Clone` and `Copy` work for any length). `println!("{:?}", t)` fails
+with E0277 for a 13-tuple. Use a struct instead (see
+[Structs](ch11-structs.md)).
 
 The index after `.` must be a literal: there is no `t[i]` or `t.i`. To unpack
 a tuple, use a pattern: `let (x, y) = t;` (see [Patterns](ch13-patterns.md)).
@@ -315,7 +316,7 @@ let x = a[i];           // panics: index out of bounds: the len is 3 but the ind
 ```
 
 An array is a value, not a pointer: `let b = a;` copies the whole array if `T`
-is `Copy`, and moves it otherwise (see [Ownership](ch10-memory-management.md)). For a
-size known only at run time, use a `Vec` (see [Vec](ch14-vec.md)). To view
-part of an array, use a slice such as `&a[1..]` (see [Dynamically Sized
-Types](ch27-dynamically-sized-types.md)).
+is `Copy`, and moves it otherwise (see [Move, Clone, and
+Copy](ch10-02-move-clone-copy.md)). For a size known only at run time, use a
+`Vec` (see [Vec](ch14-vec.md)). To view part of an array, use a slice such as
+`&a[1..]` (see [Slices](ch10-04-slices.md)).

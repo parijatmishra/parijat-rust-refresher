@@ -18,7 +18,8 @@ types can support operators too (see [Traits](ch18-traits.md)).
 | Cast                | `expr as T`                        | primitive types                      | `T`               |
 
 Operators that appear in later chapters: `&` and `*` on references
-([Ownership](ch10-memory-management.md)), `?` ([Error
+([References and
+Borrowing](ch10-03-references-borrowing.md)), `?` ([Error
 Handling](ch16-error-handling.md)), and the ranges `..` and `..=` ([Basic
 Control Flow](ch09-05-basic-control-flow.md), [Iterators](ch22-iterators.md)).
 

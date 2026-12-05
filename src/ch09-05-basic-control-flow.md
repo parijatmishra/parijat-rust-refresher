@@ -325,7 +325,7 @@ for b in 0..256 {          // ERROR: range endpoint is out of range for `u8`
 ```
 
 Ranges also select part of an array or a string, as in `&a[1..3]` (see
-[Dynamically Sized Types](ch27-dynamically-sized-types.md)), and serve as
+[Slices](ch10-04-slices.md)), and serve as
 patterns (see [`match`](#match-on-primitive-types)). For the other iterator
 methods, see [Iterators](ch22-iterators.md).
 
@@ -347,9 +347,10 @@ assert_eq!(weighted, 80);
 Prefer these to `for i in 0..a.len() { … a[i] … }`: indexing checks bounds, and
 Clippy flags the loop (`needless_range_loop`).
 
-For `for x in &a` and `for x in &mut a`, and for what `for x in a` does to a
-non-`Copy` array, see [Ownership](ch10-memory-management.md). For `iter`, `iter_mut`,
-and `into_iter`, see [Iterators](ch22-iterators.md).
+For `for x in &a` and `for x in &mut a`, see [References and
+Borrowing](ch10-03-references-borrowing.md). For what `for x in a` does to a
+non-`Copy` array, see [Move, Clone, and Copy](ch10-02-move-clone-copy.md). For
+`iter`, `iter_mut`, and `into_iter`, see [Iterators](ch22-iterators.md).
 
 ## Labeled Blocks
 
