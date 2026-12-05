@@ -21,8 +21,8 @@ drop does to memory.
 1. In the code block, mark each point with a comment `// L1`, `// L2`, … at
    the end of a line. The diagram shows the state after that line.
 2. Draw one `cluster` per point, labelled with the point and its line of code.
-   Order clusters left to right with `rankdir=LR` and an invisible edge
-   (`[style=invis]`) from each cluster to the next.
+   Stack the clusters top to bottom, L1 first, in two aligned columns: stack
+   frames on the left, heap allocations on the right (see "Vertical layout").
 3. Draw each stack frame and each heap allocation as one node with an
    HTML-like table label (`shape=plain`). A frame has a header `Stack: <fn>`
    and one row per variable: name, then value. A pointer value is `●`. A heap
@@ -82,6 +82,50 @@ for example `L2 } first: drop b`.
 If a cluster has no pointer edge, add an invisible edge from the frame to the
 heap node to keep the heap to the right of the stack.
 
+## Vertical layout
+
+With several points, keep `rankdir=LR` (pointers run left to right) and add:
+
+1. `newrank=true` in `graph [...]`.
+2. Before the clusters, one `rank=same` group per column, listing nodes
+   bottom-up: last point first; within a point, last heap first.
+3. A fixed-width label in every cluster, the same width in all clusters of
+   the diagram, at least as wide as the widest label text:
+   `label=<<table border="0" cellpadding="0" cellspacing="0"><tr><td width="250" align="left">…</td></tr></table>>;`
+4. A minimum width on every stack table (`<table width="72" …>`), the same
+   for all stack tables in the diagram, and likewise for all heap tables. Use
+   the natural width of the widest one (`dot -Tjson`, see "Verify").
+
+```dot
+    graph [rankdir=LR, newrank=true, bgcolor="white", fontname="Helvetica"];
+    …
+    // List each rank bottom point first; dot draws the first-seen node lowest.
+    { rank=same; f2; f1; }
+    { rank=same; h2a; h2x; h1a; h1x; }
+
+    subgraph cluster_l1 { … }
+    subgraph cluster_l2 { … }
+```
+
+### Gotchas
+
+- Do not switch to `rankdir=TB`: pointer edges then run downward, and the
+  heap tables of one point sit side by side.
+- Without `newrank=true`, `rank=same` across clusters is ignored or breaks the
+  clusters.
+- Invisible edges between frames of different points (`f1 -> f2`) do not
+  set the vertical order, in either direction. Only the `rank=same` listing
+  does, and only if it comes before the clusters.
+- Every frame and every heap node must be in its column's `rank=same`
+  group; a missing node can land in its own column.
+- Dot centres each cluster on its contents. Different label or table widths
+  shift clusters sideways; fixed widths (steps 3 and 4) prevent this.
+- A label cell narrower than its text grows to fit, and that cluster becomes
+  wider again. Courier text is wider than it looks; measure it.
+- Table `width` reserves space only: the table keeps its natural size,
+  centred in the column. This is intended.
+- When a label or table gets wider, update the widths in all clusters.
+
 ## Place
 
 - Save as `diagrams/<topic>-<name>.dot`, such as `diagrams/ownership-move.dot`.
@@ -93,4 +137,12 @@ heap node to keep the heap to the right of the stack.
 
 - Render to PNG in `/tmp` (`dot -Tpng <file> -o /tmp/<name>.png`) and view it.
   Check cluster order, arrow routing, and legibility; fix and re-render.
+- Check alignment numerically. All clusters must have the same x-range in
+  `bb`, and all nodes in a column the same `width`:
+  `dot -Tjson <file> | jq -r '.objects[] | select(.nodes) | "\(.name) \(.bb)"'`
+  and
+  `dot -Tjson <file> | jq -r '.objects[] | select(.width) | "\(.name) \(.width|tonumber*72)pt"'`.
+  Ignore the `%N null` rows (the `rank=same` groups) and differences under
+  1 pt. To find the natural widths and label widths (`lwidth`), run the same
+  commands before adding fixed widths.
 - Run `scripts/build_book.sh` from the root. Report the build result.
