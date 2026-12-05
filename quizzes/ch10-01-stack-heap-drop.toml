@@ -1,0 +1,192 @@
+[[questions]]
+type = "Tracing"
+prompt.program = '''
+struct Noisy(&'static str);
+impl Drop for Noisy {
+    fn drop(&mut self) { println!("{}", self.0); }
+}
+
+fn main() {
+    let _a = Noisy("a");
+    let x = Noisy("x1");
+    {
+        let _c = Noisy("c");
+    }
+    let x = Noisy("x2");
+    println!("end {}", x.0);
+}
+'''
+answer.doesCompile = true
+answer.stdout = '''
+c
+end x2
+x2
+x1
+a
+'''
+context = '''
+An inner block drops its variables at its own `}`, so `c` prints first. Shadowing hides `x1` but does not drop it: it is still a variable of `main`. At the end of `main`, the variables are dropped in reverse order of declaration: `x2`, `x1`, `a`.
+'''
+id = "aa4afd9a-45cc-4880-97c4-6fa7c126f7f9"
+
+[[questions]]
+type = "Tracing"
+prompt.program = '''
+struct Noisy(&'static str);
+impl Drop for Noisy {
+    fn drop(&mut self) { println!("{}", self.0); }
+}
+
+fn main() {
+    let _ = Noisy("u");
+    let _v = Noisy("v");
+    println!("end");
+}
+'''
+answer.doesCompile = true
+answer.stdout = '''
+u
+end
+v
+'''
+context = '''
+`let _ = …` binds nothing, so the new value has no owner and is dropped at the `;`. `_v` is a real variable that lives until `}`; the leading underscore only silences the unused-variable warning.
+'''
+id = "6251482a-2899-4154-80ad-639f8625eb0b"
+
+[[questions]]
+type = "Tracing"
+prompt.program = '''
+struct Noisy(&'static str);
+impl Drop for Noisy {
+    fn drop(&mut self) { println!("{}", self.0); }
+}
+
+fn main() {
+    let mut x = Noisy("x1");
+    println!("before {}", x.0);
+    x = Noisy("x2");
+    println!("after {}", x.0);
+}
+'''
+answer.doesCompile = true
+answer.stdout = '''
+before x1
+x1
+after x2
+x2
+'''
+context = '''
+Assigning to `x` drops its old value, `x1`, at the assignment, not at the end of the scope. The new value, `x2`, is dropped when `x` goes out of scope.
+'''
+id = "878a46ae-3ae4-4896-94dd-ced3b27477e2"
+
+[[questions]]
+type = "Tracing"
+prompt.program = '''
+struct Noisy(&'static str);
+impl Drop for Noisy {
+    fn drop(&mut self) { println!("{}", self.0); }
+}
+
+fn main() {
+    let n = Noisy("t").0.len();
+    println!("len {}", n);
+}
+'''
+answer.doesCompile = true
+answer.stdout = '''
+t
+len 1
+'''
+context = '''
+`Noisy("t")` is a temporary: a value with no variable. It is dropped at the end of the `let` statement that creates it. `n` holds a `usize`, not the `Noisy`, so nothing keeps the temporary alive until the end of `main`.
+'''
+id = "56157392-32f4-409c-95ab-7dcef0e06d7a"
+
+[[questions]]
+type = "Tracing"
+prompt.program = '''
+fn main() {
+    let b = Box::new(1);
+    drop(b);
+    println!("{}", b);
+}
+'''
+answer.doesCompile = false
+answer.lineNumber = 4
+context = '''
+`drop(b)` takes ownership of `b`; the box is freed when `drop` returns. Afterwards `b` no longer owns a value, so using it is E0382 (borrow of moved value). The compiler rejects the use after free; it does not happen at run time.
+'''
+id = "40cb831d-472d-47ed-8ca4-105ae3c392ac"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = "In safe Rust, how do you free the heap memory of a `Box` before its owner `b` goes out of scope?"
+prompt.distractors = [
+  "`b.drop()`",
+  "`free(b)`",
+  "You can't: it is freed only at the end of the scope.",
+]
+answer.answer = "`drop(b)`"
+context = '''
+`drop` is an ordinary prelude function, `fn drop<T>(_x: T) {}`: it takes ownership, so the value is dropped when `drop` returns. Calling the destructor method directly, `b.drop()`, is E0040. Safe Rust has no `free`: memory is freed only by dropping its owner.
+'''
+id = "9f441ad7-08a5-4cf3-90b7-f9dece3933fb"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = '''
+After these lines run, what is stored in `main`'s stack frame? Select all that apply.
+
+```rust
+fn main() {
+    let n = 5;
+    let a = Box::new([1, 2, 3]);
+}
+```
+'''
+prompt.distractors = [
+  "the array `[1, 2, 3]`",
+  "a copy of the array `[1, 2, 3]`, next to the pointer",
+]
+answer.answer = [
+  "the value `5` of `n`",
+  "the box `a`: a pointer",
+]
+context = '''
+Every local lives in its function's stack frame, including the box itself. The box is only a pointer; the array it owns is on the heap, and is not also kept on the stack.
+'''
+id = "8821a864-f296-4649-9b53-f727d483282f"
+
+[[questions]]
+type = "ShortAnswer"
+prompt.prompt = "On a 64-bit target, what does `std::mem::size_of::<Box<[u8; 1_000_000]>>()` return? Type only the number."
+prompt.response = "short"
+answer.answer = "8"
+context = '''
+`size_of` gives the size of the box itself, not of the value it owns. The array is on the heap; the box holds only its address, one pointer, the size of a `usize`: 8 bytes on a 64-bit target.
+'''
+id = "2d677f6c-697a-4002-8b58-07db49cabbf7"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = '''
+A debug build runs this on the main thread, whose stack is 8 MiB:
+
+```rust
+let b = Box::new([0u8; 16 << 20]); // 16 MiB
+```
+
+What happens?
+'''
+prompt.distractors = [
+  "It runs fine: `Box` allocates the array on the heap.",
+  "It panics, and the panic can be caught.",
+  "It does not compile: the array is too large.",
+]
+answer.answer = "The program aborts with a stack overflow."
+context = '''
+`Box::new` is an ordinary function, and its argument is evaluated first: the 16 MiB array is built on the stack, then copied to the heap. It does not fit, so the process aborts. A stack overflow is not a panic and cannot be caught. The code compiles: the stack size is known only at run time. `vec![0u8; 16 << 20]` allocates on the heap first, so it avoids the problem.
+'''
+id = "2ff34c33-d7c5-4b38-bdf3-a3fe67a124b9"
