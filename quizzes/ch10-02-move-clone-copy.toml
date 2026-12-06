@@ -42,3 +42,93 @@ context = '''
 Each box frees its heap memory when it is dropped. Two boxes with the same address would free the same array twice, corrupting the allocator. Real Rust prevents this with one owner at a time: `let b = a;` moves the box, `a` is not dropped, and only `b` frees the array.
 '''
 id = "5caaca2e-4607-4fd8-ab00-3397e8108881"
+
+[[questions]]
+type = "Tracing"
+prompt.program = '''
+fn main() {
+    let mut a = String::from("x");
+    let b = a;
+    a = String::from("y");
+    println!("{} {}", a, b);
+}
+'''
+answer.doesCompile = true
+answer.stdout = "y x"
+context = '''
+`let b = a;` moves `"x"` into `b`, leaving `a` uninitialized. Assigning `a = String::from("y");` reinitializes the `mut` binding `a` with a new `String`, so both `a` and `b` own separate strings at `println!`.
+'''
+id = "e6fc5cb4-849e-4c50-9cec-5d9240ab9fb6"
+
+[[questions]]
+type = "Tracing"
+prompt.program = '''
+fn main() {
+    let t = (String::from("a"), String::from("b"));
+    let s = t.0;
+    println!("{}", t.1);
+}
+'''
+answer.doesCompile = true
+answer.stdout = "b"
+context = '''
+`let s = t.0;` is a partial move: it moves only field `0` out of `t`. Field `t.1` remains owned and usable (and is still dropped at `}`), even though `t` as a whole and `t.0` can no longer be used.
+'''
+id = "2e404df9-15d0-4b28-9261-423160f85b04"
+
+[[questions]]
+type = "Tracing"
+prompt.program = '''
+fn main() {
+    let a = [String::from("one"), String::from("two")];
+    for s in a {
+        print!("{}", s);
+    }
+    println!(" {}", a[0]);
+}
+'''
+answer.doesCompile = false
+answer.lineNumber = 6
+context = '''
+`for s in a` over a non-`Copy` array moves every element out of `a` and consumes `a`. Afterwards `a` is moved out, so reading `a[0]` is rejected (`E0382`). To keep using `a`, iterate over `&a` instead.
+'''
+id = "5571bdcc-3253-4f63-9797-69e26900cafd"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = '''
+What happens in memory when this runs?
+
+```rust
+let s1 = String::from("hi");
+let s2 = s1.clone();
+```
+'''
+prompt.distractors = [
+  "`s1` and `s2` share one heap allocation, and only `s2` frees it.",
+  "`s1` moves into `s2`, and `s1` can no longer be used.",
+  "`s2` borrows `s1`'s heap bytes until `s2` goes out of scope.",
+]
+answer.answer = "`s1` and `s2` own separate heap allocations, and both remain usable."
+context = '''
+`.clone()` performs an explicit deep copy: it allocates new heap memory and copies the contents, so `s1` and `s2` are independent owners. A move (`let s2 = s1;`) would transfer ownership without copying heap data.
+'''
+id = "82ab913c-5a96-4ae6-9a1e-1460e7e40701"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = "Which of these types implement `Copy`? Select all that apply."
+prompt.distractors = [
+  "`String`",
+  "`(i32, Box<i32>)`",
+  "`&mut i32`",
+]
+answer.answer = [
+  "`(i32, bool)`",
+  "`[u8; 4]`",
+  "`&String`",
+]
+context = '''
+A type is `Copy` when copying its stack bytes requires no cleanup (`Drop`). Scalars, shared references (`&T`, including `&String`), and tuples or arrays whose elements are all `Copy` implement `Copy`. `String`, `Box<T>`, and `&mut T` do not: `String` and `Box` own heap memory (`Drop`), and `&mut T` allows at most one active mutable alias.
+'''
+id = "e9719a60-1776-4a46-b72d-b4cda610265d"
