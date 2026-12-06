@@ -142,17 +142,17 @@ let x = Box::new(1);
 x.drop(); // ERROR E0040: explicit destructor calls not allowed
 ```
 
-All drop points in one program. `Noisy` (hidden; the type from [Scope and
+All drop points in one program. `Noisy` (from [Scope and
 Shadowing](ch09-02-bindings-constants-statics.md#scope-and-shadowing)) prints
 its name when dropped:
 
 ```rust
-# struct Noisy(&'static str);
-#
-# impl Drop for Noisy {
-#     fn drop(&mut self) { println!("drop {}", self.0) }
-# }
-#
+struct Noisy(&'static str);
+
+impl Drop for Noisy {
+    fn drop(&mut self) { println!("drop {}", self.0) }
+}
+
 fn main() {
     let a = Noisy("a");
     let _b = Noisy("b");
@@ -169,3 +169,37 @@ fn main() {
     assert_eq!(c.0, "c2");
 }                           // prints "drop c2", then "drop b"
 ```
+
+## Undefined Behavior: Use After Free
+
+A heap allocation must be freed exactly once, and never used after it is freed
+(see [Ownership and Borrowing](ch10-ownership-borrowing.md)). The program
+below breaks this rule in a hypothetical Rust, and shows what would happen in
+memory. Then it shows how real Rust prevents it.
+
+Suppose safe Rust had a `free` function:
+
+```rust,ignore
+let b = Box::new([1, 2, 3]); // L1
+free(b);                     // L2: hypothetical: safe Rust has no `free`
+let x = b[0];                // UB: reads freed memory
+```
+
+![At L1, b points to a heap array; at L2, the array is freed but b still points to it](diagrams/ownership-ub-use-after-free.svg)
+
+At L2, `b` still holds the address of the freed array: it is a *dangling*
+pointer. The allocator may have reused that memory, so `b[0]` reads whatever
+is there now. Real Rust has no `free`. To free early, call `drop(b)`: it moves
+`b`, so the compiler rejects any later use of `b`:
+
+```rust,compile_fail
+let b = Box::new([1, 2, 3]);
+drop(b);      // frees the array
+let x = b[0]; // ERROR E0382: use of moved value: `*b`
+```
+
+**Box deallocation principle.** A box frees its heap memory only when it is
+dropped, and only its owner drops it. No other code frees it.
+
+Moves prevent two more kinds of UB, a double free and a use after a move (see
+[Why Rust Moves](ch10-02-move-clone-copy.md#why-rust-moves)).

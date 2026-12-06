@@ -1,0 +1,44 @@
+[[questions]]
+type = "Tracing"
+prompt.program = '''
+fn first(v: Box<[i32; 3]>) -> i32 {
+    v[0]
+}
+
+fn main() {
+    let a = Box::new([1, 2, 3]);
+    let x = first(a);
+    println!("{} {}", x, a[1]);
+}
+'''
+answer.doesCompile = false
+answer.lineNumber = 8
+context = '''
+`first(a)` moves the box into `v`, and `first` drops `v` when it returns: the array is freed. If Rust allowed `a[1]`, it would read freed memory (use after free). So a moved-out variable can't be used: E0382. To keep using `a`, pass a reference instead of the box.
+'''
+id = "255a1301-9333-4ee0-a2ee-2da21be08205"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = '''
+Suppose Rust copied the pointer on `let b = a;`, left `a` usable, and dropped both variables at `}`:
+
+```rust
+{
+    let a = Box::new([1, 2, 3]);
+    let b = a;
+}
+```
+
+What would happen at `}`?
+'''
+prompt.distractors = [
+  "Nothing goes wrong: `a` and `b` point to the same valid array.",
+  "The array leaks: neither variable frees it.",
+  "Only `a` frees the array, because it was declared first.",
+]
+answer.answer = "The array is freed twice: a double free, which is UB."
+context = '''
+Each box frees its heap memory when it is dropped. Two boxes with the same address would free the same array twice, corrupting the allocator. Real Rust prevents this with one owner at a time: `let b = a;` moves the box, `a` is not dropped, and only `b` frees the array.
+'''
+id = "5caaca2e-4607-4fd8-ab00-3397e8108881"

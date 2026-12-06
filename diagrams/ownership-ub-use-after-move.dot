@@ -1,0 +1,38 @@
+digraph ownership_ub_use_after_move {
+    graph [rankdir=LR, newrank=true, bgcolor="white", fontname="Helvetica"];
+    node  [shape=plain, fontname="Helvetica", fontsize=11];
+    edge  [arrowsize=0.7];
+
+    // Stack points vertically: one column for stack frames, one for heap.
+    // List each rank bottom point first; dot draws the first-seen node lowest.
+    { rank=same; f2; f1; }
+    { rank=same; h2; h1; }
+
+    subgraph cluster_l1 {
+        label=<<table border="0" cellpadding="0" cellspacing="0"><tr><td width="260" align="left"><b>L1</b> <font face="Courier">v[0] + v[1] + v[2]</font></td></tr></table>>;
+        labeljust=l; style=dashed; color="gray60";
+        f1 [label=<<table width="90" border="0" cellborder="1" cellspacing="0" cellpadding="4">
+            <tr><td colspan="2" bgcolor="gray90"><b>Stack: main</b></td></tr>
+            <tr><td><font color="gray40"><s>a</s></font></td><td port="a"><font color="gray40">moved ●</font></td></tr>
+            <tr><td colspan="2" bgcolor="gray90"><b>Stack: sum</b></td></tr>
+            <tr><td>v</td><td port="v">●</td></tr></table>>];
+        h1 [label=<<table width="76" border="0" cellborder="1" cellspacing="0" cellpadding="4">
+            <tr><td colspan="3" bgcolor="lightyellow"><b>Heap</b></td></tr>
+            <tr><td port="start">1</td><td>2</td><td>3</td></tr></table>>];
+        f1:a -> h1:start [style=dashed, color="gray40"];
+        f1:v -> h1:start;
+    }
+
+    subgraph cluster_l2 {
+        label=<<table border="0" cellpadding="0" cellspacing="0"><tr><td width="260" align="left"><b>L2</b> <font face="Courier">let total = sum(a);</font></td></tr></table>>;
+        labeljust=l; style=dashed; color="gray60";
+        f2 [label=<<table width="90" border="0" cellborder="1" cellspacing="0" cellpadding="4">
+            <tr><td colspan="2" bgcolor="gray90"><b>Stack: main</b></td></tr>
+            <tr><td><font color="gray40"><s>a</s></font></td><td port="a"><font color="gray40">moved ●</font></td></tr>
+            <tr><td>total</td><td>6</td></tr></table>>];
+        h2 [label=<<table width="76" border="1" style="dashed" cellborder="0" cellspacing="0" cellpadding="4" color="gray40">
+            <tr><td colspan="3"><font color="gray40"><b>Heap (freed)</b></font></td></tr>
+            <tr><td port="start"><font color="gray40">1</font></td><td><font color="gray40">2</font></td><td><font color="gray40">3</font></td></tr></table>>];
+        f2:a -> h2:start [style=dashed, color="gray40"];
+    }
+}
