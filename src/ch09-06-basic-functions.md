@@ -3,12 +3,11 @@
 {{#quiz ../quizzes/ch09-06-basic-functions.toml}}
 
 A function is an item declared with `fn`. Its body is a block, whose tail
-expression is the return value (see [Block
-Expressions](ch09-01-statements-expressions.md#block-expressions)). This lesson
-uses only parameters of simple types such as integers, `bool`, and `char`. For
-reference parameters (`&T`, `&mut T`), see [References and
-Borrowing](ch10-03-references-borrowing.md). For what passing a `String` does,
-see [Move, Clone, and Copy](ch10-02-move-clone-copy.md).
+expression is the return value (see [Statements and
+Expressions](ch09-01-statements-expressions.md)). This lesson uses only
+parameters of simple types such as integers, `bool`, and `char`. For reference
+parameters (`&T`, `&mut T`), see [References and
+Borrowing](ch10-02-references.md). For what passing a `String` does, see [Memory and Ownership](ch10-01-ownership-memory.md).
 
 | Form                          | Meaning                                                     |
 | ----------------------------- | ----------------------------------------------------------- |

@@ -325,7 +325,7 @@ for b in 0..256 {          // ERROR: range endpoint is out of range for `u8`
 ```
 
 Ranges also select part of an array or a string, as in `&a[1..3]` (see
-[Slices](ch10-04-slices.md)), and serve as
+[Slices](ch10-03-slices.md)), and serve as
 patterns (see [`match`](#match-on-primitive-types)). For the other iterator
 methods, see [Iterators](ch22-iterators.md).
 
@@ -336,7 +336,7 @@ let a = [10, 20, 30];
 let mut sum = 0;
 for x in a { sum += x }                 // each element, by value
 assert_eq!(sum, 60);
-
+// println!("{a:?}"); // ERROR: a cannot be used anymore
 let mut weighted = 0;
 for (i, x) in a.iter().enumerate() {    // index and element; `x` is a `&i32`
     weighted += i as i32 * x;
@@ -347,10 +347,12 @@ assert_eq!(weighted, 80);
 Prefer these to `for i in 0..a.len() { … a[i] … }`: indexing checks bounds, and
 Clippy flags the loop (`needless_range_loop`).
 
-For `for x in &a` and `for x in &mut a`, see [References and
-Borrowing](ch10-03-references-borrowing.md). For what `for x in a` does to a
-non-`Copy` array, see [Move, Clone, and Copy](ch10-02-move-clone-copy.md). For
-`iter`, `iter_mut`, and `into_iter`, see [Iterators](ch22-iterators.md).
+Note:
+1. For what `for x in a` does to a non-`Copy` array, see [Memory and
+Ownership](ch10-01-ownership-memory.md).
+2. For `for x in &a` and `for x in &mut a`, see [References and
+Borrowing](ch10-02-references.md).
+3. For `iter`, `iter_mut`, and `into_iter`, see [Iterators](ch22-iterators.md).
 
 ## Labeled Blocks
 

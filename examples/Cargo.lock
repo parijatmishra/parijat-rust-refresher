@@ -7,5 +7,5 @@ name = "ch04-modules"
 version = "0.1.0"
 
 [[package]]
-name = "ownership-demo"
+name = "ch10-ownership"
 version = "0.1.0"

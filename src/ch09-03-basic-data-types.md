@@ -19,7 +19,7 @@ Operations](ch09-04-basic-operations.md).
 *Default type* is the type a literal gets when nothing else fixes it.
 
 Slices (`&[T]`, `&str`) are references into arrays and strings; see
-[Slices](ch10-04-slices.md), [String](ch15-string.md), and [Dynamically Sized
+[Slices](ch10-03-slices.md), [String](ch15-string.md), and [Dynamically Sized
 Types](ch27-dynamically-sized-types.md).
 
 ## Booleans
@@ -316,7 +316,7 @@ let x = a[i];           // panics: index out of bounds: the len is 3 but the ind
 ```
 
 An array is a value, not a pointer: `let b = a;` copies the whole array if `T`
-is `Copy`, and moves it otherwise (see [Move, Clone, and
-Copy](ch10-02-move-clone-copy.md)). For a size known only at run time, use a
-`Vec` (see [Vec](ch14-vec.md)). To view part of an array, use a slice such as
-`&a[1..]` (see [Slices](ch10-04-slices.md)).
+is `Copy`, and moves it otherwise (see [Memory and
+Ownership](ch10-01-ownership-memory.md)). For a size known only at run time, use
+a `Vec` (see [Vec](ch14-vec.md)). To view part of an array, use a slice such as
+`&a[1..]` (see [Slices](ch10-03-slices.md)).

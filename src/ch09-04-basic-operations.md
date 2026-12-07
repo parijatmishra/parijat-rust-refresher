@@ -17,10 +17,9 @@ types can support operators too (see [Traits](ch18-traits.md)).
 | Compound assignment | `+= -= *= /= %= &= \|= ^= <<= >>=` | a place and a value                  | `()`              |
 | Cast                | `expr as T`                        | primitive types                      | `T`               |
 
-Operators that appear in later chapters: `&` and `*` on references
-([References and
-Borrowing](ch10-03-references-borrowing.md)), `?` ([Error
-Handling](ch16-error-handling.md)), and the ranges `..` and `..=` ([Basic
+Operators that appear in later chapters: `&`, `&mut`, and `*` on references
+([References and Borrowing](ch10-02-references.md)); `?` ([Error
+Handling](ch16-error-handling.md)); and the ranges `..` and `..=` ([Basic
 Control Flow](ch09-05-basic-control-flow.md), [Iterators](ch22-iterators.md)).
 
 ## Arithmetic

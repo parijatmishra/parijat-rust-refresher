@@ -89,7 +89,7 @@ let a = 1;
 let d = 0;
 {
     let b = a + 1;      // names from outer blocks are visible inside
-    assert!(b < LIMIT); // an item: visible before its declaration...
+    assert!(b < LIMIT); // LIMIT visible before its declaration...
     const LIMIT: i32 = 10; // ...but only inside this block
 }                       // `b` and `LIMIT` end here
 // assert_eq!(b, 2);    // ERROR E0425: cannot find value `b` in this scope
@@ -133,11 +133,10 @@ assert_eq!(x, 2);
 
 **Drop at end of scope.** At the closing `}`, the block's variables are dropped
 in *reverse* order of declaration, including shadowed ones. A variable whose
-value was moved out is not dropped (see [Move, Clone, and
-Copy](ch10-02-move-clone-copy.md)). For
-temporaries and `let _`, see [Places, Values, and
-Temporaries](#places-values-and-temporaries). Here `impl Drop` runs code when a
-value is dropped (see [Traits](ch18-traits.md)):
+value was moved out is not dropped (see [Memory and
+Ownership](ch10-01-ownership-memory.md)). For temporaries and `let _`, see
+[Places, Values, and Temporaries](#places-values-and-temporaries). Here `impl
+Drop` runs code when a value is dropped (see [Traits](ch18-traits.md)):
 
 ```rust
 struct Noisy(&'static str);
@@ -173,12 +172,20 @@ For how long references may live, see [Lifetimes](ch19-lifetimes.md).
 
 ## Places, Values, and Temporaries
 
-A *place expression* names a memory location: a variable `x`, a field `p.x`, an
-index `v[0]`, a dereference `*r`. Every other expression is a *value
-expression*. The left side of `=` must be a place. When a place is needed but a
-value expression is given, Rust creates a *temporary*: an unnamed place that
-holds the value. A temporary normally lives until the end of the statement that
-creates it:
+A *place expression* names a memory location:
+
+- Variables, like `a`.
+- Dereferences of places, like `*a`.
+- Array accesses of places, like `a[0]`.
+- Fields of places, like `a.0` for tuples or `a.field` for structs (discussed next chapter).
+- Any combination of the above, like `*((*a)[0].1)`.
+
+Every other expression is a *value expression*.
+
+The left side of `=` must be a place. When a place is needed but a value
+expression is given, Rust creates a *temporary*: an unnamed place that holds the
+value. A temporary normally lives until the end of the statement that creates
+it:
 
 ```rust
 let len = String::from("abc").len(); // the temporary `String` is dropped at `;`
