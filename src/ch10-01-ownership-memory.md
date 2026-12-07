@@ -8,17 +8,18 @@ fn main() {
   let a: i32 = 10;
   let b: [i32; 3] = [1,2,3];
   let c: (i32, bool) = (10, true);
+  // L1
 }
 ```
 
-<!-- TODO: memory layout diagram -->
+![Stack frame for main with i32, array, and tuple values](diagrams/ch10-01-stack.svg)
 
 ```rust
 #![allow(unused)]
 fn main() {
     let a = 10;
     // L1
-    let b = plus_one(x);
+    let b = plus_one(a);
     // L3
 }
 
@@ -28,15 +29,17 @@ fn plus_one(x: i32) -> i32 {
 }
 ```
 
-<!-- TODO: memory layout diagram -->
+![Stack frames of main and plus_one before, during, and after the call](diagrams/ch10-01-plus-one.svg)
 
 ```rust
 #![allow(unused)]
 fn main() {
-    let a = Box::new(10);
-    let b = *a
-}
+    let a = Box::new(10); // L1
+    let b = *a + 1;       // L2
+}                         // L3
 ```
+
+![Box a on the stack points to 10 on the heap; b = *a + 1 stores 11 on the stack; at } the heap value is freed](diagrams/ch10-01-box.svg)
 
 ## Ownership
 

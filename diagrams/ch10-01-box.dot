@@ -1,0 +1,47 @@
+digraph ch10_01_box {
+    graph [rankdir=LR, newrank=true, bgcolor="white", fontname="Helvetica"];
+    node  [shape=plain, fontname="Helvetica", fontsize=11];
+    edge  [arrowsize=0.7];
+
+    // List each rank bottom point first; dot draws the first-seen node lowest.
+    { rank=same; f3; f2; f1; }
+    { rank=same; h3; h2; h1; }
+
+    subgraph cluster_l1 {
+        label=<<table border="0" cellpadding="0" cellspacing="0"><tr><td width="200" align="left"><b>L1</b> <font face="Courier">let a = Box::new(10);</font></td></tr></table>>;
+        labeljust=l; style=dashed; color="gray60";
+        f1 [label=<<table width="80" border="0" cellborder="1" cellspacing="0" cellpadding="4">
+            <tr><td colspan="2" bgcolor="gray90"><b>Stack: main</b></td></tr>
+            <tr><td>a</td><td port="a">●</td></tr></table>>];
+        h1 [label=<<table width="75" border="0" cellborder="1" cellspacing="0" cellpadding="4">
+            <tr><td bgcolor="lightyellow"><b>Heap</b></td></tr>
+            <tr><td port="start">10</td></tr></table>>];
+        f1:a -> h1:start;
+    }
+
+    subgraph cluster_l2 {
+        label=<<table border="0" cellpadding="0" cellspacing="0"><tr><td width="200" align="left"><b>L2</b> <font face="Courier">let b = *a + 1;</font></td></tr></table>>;
+        labeljust=l; style=dashed; color="gray60";
+        f2 [label=<<table width="80" border="0" cellborder="1" cellspacing="0" cellpadding="4">
+            <tr><td colspan="2" bgcolor="gray90"><b>Stack: main</b></td></tr>
+            <tr><td>a</td><td port="a">●</td></tr>
+            <tr><td>b</td><td>11</td></tr></table>>];
+        h2 [label=<<table width="75" border="0" cellborder="1" cellspacing="0" cellpadding="4">
+            <tr><td bgcolor="lightyellow"><b>Heap</b></td></tr>
+            <tr><td port="start">10</td></tr></table>>];
+        f2:a -> h2:start;
+    }
+
+    subgraph cluster_l3 {
+        label=<<table border="0" cellpadding="0" cellspacing="0"><tr><td width="200" align="left"><b>L3</b> <font face="Courier">}</font> drop b, then a: free heap</td></tr></table>>;
+        labeljust=l; style=dashed; color="gray60";
+        f3 [label=<<table width="80" border="0" cellborder="1" cellspacing="0" cellpadding="4">
+            <tr><td colspan="2" bgcolor="gray90"><b>Stack: main</b></td></tr>
+            <tr><td border="0" port="a"></td><td border="0"></td></tr>
+            <tr><td border="0"></td><td border="0"></td></tr></table>>];
+        h3 [label=<<table width="75" border="1" style="dashed" cellborder="0" cellspacing="0" cellpadding="4" color="gray40">
+            <tr><td><font color="gray40"><b>Heap (freed)</b></font></td></tr>
+            <tr><td><font color="gray40">10</font></td></tr></table>>];
+        f3:a -> h3 [style=invis];
+    }
+}

@@ -29,7 +29,7 @@ Example 2:
 #![allow(unused)]
 # fn main() {
     let mut m1 = String::from("abc");
-    let r1: &mut String = &m1;
+    let r1: &mut String = &mut m1;
     // L1
 # }
 ```
@@ -50,7 +50,7 @@ fn main() {
 }
 
 fn greet(g1: &String, g2: &String) { // note the ampersands
-    println!("{} {}!", **g1, **g2);
+    println!("{} {}!", *g1, *g2);
     // L2
 }
 ```
