@@ -1,0 +1,16 @@
+digraph ownership_stack {
+    graph [rankdir=LR, bgcolor="white", fontname="Helvetica"];
+    node  [shape=plain, fontname="Helvetica", fontsize=11];
+    edge  [arrowsize=0.7];
+
+    subgraph cluster_l1 {
+        label=<<b>L1</b>>;
+        labeljust=l; style=dashed; color="gray60";
+        f1 [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+            <tr><td colspan="2" bgcolor="gray90"><b>Stack: main</b></td></tr>
+            <tr><td>a</td><td>10</td></tr>
+            <tr><td>b</td><td>[1, 2, 3]</td></tr>
+            <tr><td>c</td><td>(10, true)</td></tr>
+            <tr><td>d</td><td>Point2D(-1.0, 2.0)</td></tr></table>>];
+    }
+}

@@ -107,17 +107,17 @@ assert_eq!(s_len1, s_len2);
 ```
 
 Note:
-1. The i32::abs function expects an input of type i32. To call abs with a
-   Box<i32>, you can explicitly dereference the box like i32::abs(*x). You can
+1. The `i32::abs` function expects an input of type `i32`. To call abs with a
+   `Box<i32>`, you can explicitly dereference the box like i32::abs(*x). You can
    also implicitly dereference the box using method-call syntax like x.abs().
    The dot syntax is syntactic sugar for the function-call syntax.
 2. This implicit conversion works for multiple layers of pointers. For example,
-   calling abs on a reference to a box r: &Box<i32> will insert two
+   calling `abs` on a reference to a box `r: &Box<i32>` will insert two
    dereferences.
-3. This conversion also works the opposite direction. The function str::len
-   expects a reference &str. If you call len on an owned String, then Rust will
-   insert a single borrowing operator. (In fact, there is a further conversion
-   from String to str!)
+3. This conversion also works the opposite direction. The function `str::len`
+   expects a reference &str. If you call `len` on an owned String, then Rust
+   will insert a single borrowing operator. (In fact, there is a further
+   conversion from `&String` to `str`!)
 
 Example 6: we could have written the code in Example 3 like this:
 
