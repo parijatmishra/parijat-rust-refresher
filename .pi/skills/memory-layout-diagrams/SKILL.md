@@ -20,7 +20,8 @@ drop does to memory.
 
 1. In the code block, mark each point with a comment `// L1`, `// L2`, … at
    the end of a line. The diagram shows the state after that line.
-2. Draw one `cluster` per point, labelled with the point and its line of code.
+2. Draw one `cluster` per point, labelled with the point ID only (`<b>L1</b>`,
+   `<b>L2</b>`, …)—do not put code snippets or notes after the `Lx` header.
    Stack the clusters top to bottom, L1 first, in two aligned columns: stack
    frames on the left, heap allocations on the right (see "Vertical layout").
 3. Draw each stack frame and each heap allocation as one node with an
@@ -30,9 +31,11 @@ drop does to memory.
 4. Draw a pointer as an edge between table cells, using `port`s:
    `f1:s1 -> h1:start`.
 5. Show a moved variable in gray, with its name struck out and value `moved`.
-   Show freed heap memory as a gray, dashed table headed `Heap (freed)`.
+   Show freed heap memory as a gray, dashed table headed `Heap (freed)` with
+   `—` in gray instead of stale prior values.
    Show a variable that went out of scope as a blank row with no border, in its
-   old position (see below).
+   old position (see below). Keep out-of-scope rows and their `Heap (freed)`
+   tables in subsequent points to preserve a uniform grid across points.
 6. Keep each diagram to two or three points and a few variables.
 7. Always use a white background (`graph [bgcolor="white"]`) and black or dark
    gray text and lines.
@@ -46,7 +49,7 @@ digraph ownership_move {
     edge  [arrowsize=0.7];
 
     subgraph cluster_l1 {
-        label=<<b>L1</b> <font face="Courier">let s1 = String::from("hi");</font>>;
+        label=<<b>L1</b>>;
         labeljust=l; style=dashed; color="gray60";
         f1 [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
             <tr><td colspan="2" bgcolor="gray90"><b>Stack: main</b></td></tr>
@@ -63,7 +66,8 @@ Moved variable row:
 `<tr><td><font color="gray40"><s>s1</s></font></td><td><font color="gray40">moved</font></td></tr>`.
 
 Freed heap table:
-`<table border="1" style="dashed" cellborder="0" cellspacing="0" cellpadding="4" color="gray40">`.
+`<table border="1" style="dashed" cellborder="0" cellspacing="0" cellpadding="4" color="gray40">`,
+with `<font color="gray40"><b>Heap (freed)</b></font>` and `<font color="gray40">—</font>` in the value cell(s).
 
 Out-of-scope variable row (keeps a port for the freed heap table):
 `<tr><td border="0" port="a"></td><td border="0"></td></tr>`. Link it with
@@ -76,8 +80,8 @@ row per frame, caller first (`Stack: main`, then `Stack: plus_one`). Separate
 frame nodes in one cluster are laid out side by side or in either order.
 
 Several points on one line, such as the drops at a `}`: mark the line
-`// L2: … ; L3: …`, and say in each cluster label what happens at that step,
-for example `L2 } first: drop b`.
+`// L2: … ; L3: …` in the code block, and label each cluster with its point ID
+(`L2`, `L3`) only.
 
 If a cluster has no pointer edge, add an invisible edge from the frame to the
 heap node to keep the heap to the right of the stack.
@@ -121,7 +125,7 @@ With several points, keep `rankdir=LR` (pointers run left to right) and add:
 - Dot centres each cluster on its contents. Different label or table widths
   shift clusters sideways; fixed widths (steps 3 and 4) prevent this.
 - A label cell narrower than its text grows to fit, and that cluster becomes
-  wider again. Courier text is wider than it looks; measure it.
+  wider again; measure it.
 - Table `width` reserves space only: the table keeps its natural size,
   centred in the column. This is intended.
 - When a label or table gets wider, update the widths in all clusters.

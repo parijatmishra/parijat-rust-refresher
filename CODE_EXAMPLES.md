@@ -1,8 +1,8 @@
 # Code Examples
 
 Small code snippets and even single file code examples that don't require
-external crates and included in-line in the mdbook source. The instructions
-below DO NOT APPLY to such code examples.
+external crates are included in-line in the mdbook source. The instructions
+below DO NOT APPLY to inline code examples.
 
 Larger code examples live in `examples/`. The instructions below apply to those.
 
