@@ -4,7 +4,10 @@ Small code snippets and even single file code examples that don't require
 external crates are included in-line in the mdbook source. The instructions
 below DO NOT APPLY to inline code examples.
 
-Larger code examples live in `examples/`. The instructions below apply to those.
+Larger code examples live in `examples/`. Single-file `std`-only examples that
+deliberately fail compilation live in `compile-fail/` (see [Compile-fail
+examples](#compile-fail-examples)). The `examples/` instructions below do not
+apply to inline snippets or `compile-fail/`.
 
 ## Add or change example code
 
@@ -121,3 +124,43 @@ To fix a failing code block:
 - If an external crate pulls in another version that you cannot align, do not
   name the crate in the code block: use it through a workspace library that
   re-exports it (`pub use <crate>;`), or mark the block ` ```rust,ignore `.
+
+## Compile-fail examples
+
+Single-file `std`-only snippets whose compiler diagnostics should be captured
+and shown in lessons live in `compile-fail/` (outside `examples/`, so
+`cargo build --workspace` and `scripts/check_examples.sh` ignore them).
+
+### Add or update a compile-fail example
+
+1. Create `compile-fail/<name>.rs` using Rust edition 2024. Include `fn main()`
+   (unless the file sets `#![crate_type = "lib"]`) so diagnostic line numbers
+   match the source file; unlike `rustdoc`, `rustc` does not wrap snippets or
+   strip `# ` lines.
+2. Run `scripts/update_compile_errors.sh`. It runs `rustc --edition 2024
+   --emit=metadata` on each `compile-fail/*.rs` file (skipping codegen and
+   linking), fails if any file compiles without error, and writes plain-text
+   diagnostics with relative paths to `compile-fail/<name>.stderr`.
+3. Review `compile-fail/<name>.stderr` and commit both `<name>.rs` and
+   `<name>.stderr`.
+
+### Include a compile-fail example in a lesson
+
+Include the source in a ` ```rust,ignore ` block (so `scripts/build_book.sh`
+does not spend time compiling it during `mdbook test`) and the captured output
+in a ` ```text ` block:
+
+````markdown
+```rust,ignore
+{{#include ../compile-fail/my-error.rs}}
+```
+
+```text
+{{#include ../compile-fail/my-error.stderr}}
+```
+````
+
+Capturing errors is on-demand: `scripts/check_examples.sh` and
+`scripts/build_book.sh` do not recompile `compile-fail/*.rs` or diff `.stderr`
+files. Re-run `scripts/update_compile_errors.sh` after editing a `.rs` file or
+upgrading the Rust toolchain when updated diagnostics are desired.

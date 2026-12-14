@@ -5,18 +5,19 @@ built using mdbook, graphviz (for diagrams), and mdbook-quiz (for tests).
 
 ## Project structure
 
-| Path                  | Purpose                                                           |
-| --------------------- | ----------------------------------------------------------------- |
-| `book.toml`           | mdBook configuration.                                             |
-| `rust-toolchain.toml` | Selects the `stable` Rust toolchain.                              |
-| `.shellcheckrc`       | ShellCheck configuration for project build and check scripts.     |
-| `src/`                | Book source.                                                      |
-| `diagrams/`           | Graphviz DOT sources for the book’s diagrams.                     |
-| `src/diagrams/`       | SVGs rendered from `diagrams/` by `scripts/build_book.sh`.        |
-| `quizzes/`            | `mdbook-quiz` TOML files.                                         |
-| `examples/`           | Non-inline [code examples](CODE_EXAMPLES.md) included in lessons. |
-| `scripts/`            | [Build and check](BUILD.sh) scripts                               |
-| `book/`               | Build output (ignored by Git).                                    |
+| Path                  | Purpose                                                                     |
+| --------------------- | --------------------------------------------------------------------------- |
+| `book.toml`           | mdBook configuration.                                                       |
+| `rust-toolchain.toml` | Selects the `stable` Rust toolchain.                                        |
+| `.shellcheckrc`       | ShellCheck configuration for project build and check scripts.               |
+| `src/`                | Book source.                                                                |
+| `diagrams/`           | Graphviz DOT sources for the book’s diagrams.                               |
+| `src/diagrams/`       | SVGs rendered from `diagrams/` by `scripts/build_book.sh`.                  |
+| `quizzes/`            | `mdbook-quiz` TOML files.                                                   |
+| `examples/`           | Non-inline [code examples](CODE_EXAMPLES.md) included in lessons.           |
+| `compile-fail/`       | Standalone [compile-fail examples](CODE_EXAMPLES.md#compile-fail-examples). |
+| `scripts/`            | [Build and check](BUILD.sh) scripts                                         |
+| `book/`               | Build output (ignored by Git).                                              |
 
 Note:
 
@@ -51,9 +52,10 @@ Note:
 
 Small code snippets and even single file code examples that don't require
 external crates should be included **in-line** in the mdbook source. Sometimes,
-we need multi-file code examples. See [CODE EXAMPLES](CODE_EXAMPLES.md) for
-instructions on how to create and test code in `examples/`, and how to include
-them.
+we need multi-file code examples or standalone snippets with captured compiler
+errors/program outputs. See [CODE EXAMPLES](CODE_EXAMPLES.md) for instructions
+on how to create and test code in `examples/` and `compile-fail/`, and how to
+include them.
 
 ## Illustrations
 
