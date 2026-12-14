@@ -1,10 +1,31 @@
-# Ownership and Memory
+# Single Owner Principle
+
+- Single Owner Principle
+- Variables and Stack
+- Heap
+- Ownership Move
+- Explicit `drop`
+- The `Copy` trait
+- The `Clone` trait
+- Gotcha: `Box::new` and stack
+
+## Memory Allocation
+
+In Rust, whether memory is allocated on the stack or the heap for a value is
+determined by the type of the value. For most types, the compiler knows the size
+at compile time, and the size does not change at runtime: the compiler stores
+values of such types completely on the stack by default. Such types include:
+integers, floats, bools, and chars; tuples whose fields are fixed size; and
+arrays whose elements are of a fixed size; and types built using them.
+
+Then, there are values whose size cannot be known at compile time, or will
+dynamically change during the program's lifetime. Examples are `String`, `Vec`,
+and `HashMap`. The constructors of such types use the allocator to aquire heap
+memory and store a pointer to it in a field in the type. Such types also
+implement the `Drop` trait with a `drop` method: this method instructs the
+allocator to free the heap memory acquired earlier.
 
 ## Stack
-
-When a function is called, Rust allocates a "frame" on the stack, and creates
-"slots" in the frame to hold the values of the function's parameters and all
-local variables.
 
 LISTING-01:
 
@@ -25,10 +46,8 @@ fn main() {
 *Note*: `b` is an array, `c` is a tuple, `d` is a struct, with elements that are
 of fixed size known at compile time, and they are allocated on the stack.
 
-### Reclaiming Memory
-
-When all values are on the stack, no special code is needed to free the memory
-allocated to them; popping the stack will reclaim memory.
+When a function returns, the frame is automatically popped off the stack, and
+all memory on the stack is reclaimed for reuse.
 
 LISTING-02:
 
@@ -79,7 +98,7 @@ fn main() {
 *Note*: the box `x` itself is on the stack: it's value is a pointer to the data
 on the heap.
 
-### Reclaiming Memory: `Drop`
+## `Drop`
 
 Types that allocate memory on the heap also implement the `Drop` trait (which
 requires a method `drop`, which is supposed to free up the heap allocation and
