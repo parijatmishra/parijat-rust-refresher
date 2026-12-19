@@ -1,0 +1,38 @@
+digraph ownership_function_frames {
+    graph [rankdir=LR, newrank=true, bgcolor="white", fontname="Helvetica"];
+    node  [shape=plain, fontname="Helvetica", fontsize=11];
+    edge  [arrowsize=0.7];
+
+    // List each rank bottom point first; dot draws the first-seen node lowest.
+    { rank=same; f3; f2; f1; }
+
+    subgraph cluster_l1 {
+        label=<<table border="0" cellpadding="0" cellspacing="0"><tr><td width="100" align="left"><b>L1</b></td></tr></table>>;
+        labeljust=l; style=dashed; color="gray60";
+        f1 [label=<<table width="92" border="0" cellborder="1" cellspacing="0" cellpadding="4">
+            <tr><td colspan="2" bgcolor="gray90"><b>Stack: main</b></td></tr>
+            <tr><td>a</td><td>1</td></tr>
+            <tr><td colspan="2" bgcolor="gray90"><b>Stack: some_fn</b></td></tr>
+            <tr><td>x</td><td>10</td></tr>
+            <tr><td>y</td><td>11</td></tr>
+        </table>>];
+    }
+
+    subgraph cluster_l2 {
+        label=<<table border="0" cellpadding="0" cellspacing="0"><tr><td width="100" align="left"><b>L2</b></td></tr></table>>;
+        labeljust=l; style=dashed; color="gray60";
+        f2 [label=<<table width="92" border="0" cellborder="1" cellspacing="0" cellpadding="4">
+            <tr><td colspan="2" bgcolor="gray90"><b>Stack: main</b></td></tr>
+            <tr><td>a</td><td>1</td></tr>
+        </table>>];
+    }
+
+    subgraph cluster_l3 {
+        label=<<table border="0" cellpadding="0" cellspacing="0"><tr><td width="100" align="left"><b>L3</b></td></tr></table>>;
+        labeljust=l; style=dashed; color="gray60";
+        f3 [label=<<table width="92" border="0" cellborder="1" cellspacing="0" cellpadding="4">
+            <tr><td colspan="2" bgcolor="gray90"><b>Stack: main</b></td></tr>
+            <tr><td border="0"></td><td border="0"></td></tr>
+        </table>>];
+    }
+}
