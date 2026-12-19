@@ -27,7 +27,11 @@ drop does to memory.
 3. Draw each stack frame and each heap allocation as one node with an
    HTML-like table label (`shape=plain`). A frame has a header `Stack: <fn>`
    and one row per variable: name, then value. A pointer value is `●`. A heap
-   node has a header `Heap` and one cell per element.
+   node has a header `Heap` and one value row. By default, lay out tuples,
+   arrays, strings, and `Vec` contents in a single cell---for example,
+   `(10, false)`, `[1,1,1]`, `"Hello"`, and `[1,2,3]`. Split a collection or
+   string into per-element cells only when an edge must point into an
+   interior element (such as a slice).
 4. Draw a pointer as an edge between table cells, using `port`s:
    `f1:s1 -> h1:start`.
 5. Show a moved variable in gray, with its name struck out and value `moved`.
@@ -55,8 +59,8 @@ digraph ownership_move {
             <tr><td colspan="2" bgcolor="gray90"><b>Stack: main</b></td></tr>
             <tr><td>s1</td><td port="s1">●</td></tr></table>>];
         h1 [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
-            <tr><td colspan="2" bgcolor="lightyellow"><b>Heap</b></td></tr>
-            <tr><td port="start">h</td><td>i</td></tr></table>>];
+            <tr><td bgcolor="lightyellow"><b>Heap</b></td></tr>
+            <tr><td port="start">"hi"</td></tr></table>>];
         f1:s1 -> h1:start;
     }
 }
