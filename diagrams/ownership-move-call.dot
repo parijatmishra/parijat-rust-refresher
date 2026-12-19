@@ -1,0 +1,72 @@
+digraph ownership_move_call {
+    graph [rankdir=LR, newrank=true, bgcolor="white", fontname="Helvetica"];
+    node  [shape=plain, fontname="Helvetica", fontsize=11];
+    edge  [arrowsize=0.7];
+
+    // List each rank bottom point first; dot draws the first-seen node lowest.
+    { rank=same; f3; f2; f1; }
+    { rank=same; h3b; h3a; h2b; h2a; h1b; h1a; }
+
+    subgraph cluster_l1 {
+        label=<<table border="0" cellpadding="0" cellspacing="0"><tr><td width="200" align="left"><b>L1</b></td></tr></table>>;
+        labeljust=l; style=dashed; color="gray60";
+        f1 [label=<<table width="80" border="0" cellborder="1" cellspacing="0" cellpadding="4">
+            <tr><td colspan="2" bgcolor="gray90"><b>Stack: main</b></td></tr>
+            <tr><td>a</td><td port="a">●</td></tr>
+            <tr><td>b</td><td port="b">●</td></tr>
+        </table>>];
+        h1a [label=<<table width="76" border="0" cellborder="1" cellspacing="0" cellpadding="4">
+            <tr><td bgcolor="lightyellow"><b>Heap</b></td></tr>
+            <tr><td port="start">"Hello"</td></tr>
+        </table>>];
+        h1b [label=<<table width="76" border="0" cellborder="1" cellspacing="0" cellpadding="4">
+            <tr><td bgcolor="lightyellow"><b>Heap</b></td></tr>
+            <tr><td port="start">"world"</td></tr>
+        </table>>];
+        f1:a -> h1a:start;
+        f1:b -> h1b:start;
+    }
+
+    subgraph cluster_l2 {
+        label=<<table border="0" cellpadding="0" cellspacing="0"><tr><td width="200" align="left"><b>L2</b></td></tr></table>>;
+        labeljust=l; style=dashed; color="gray60";
+        f2 [label=<<table width="80" border="0" cellborder="1" cellspacing="0" cellpadding="4">
+            <tr><td colspan="2" bgcolor="gray90"><b>Stack: main</b></td></tr>
+            <tr><td><font color="gray40"><s>a</s></font></td><td><font color="gray40">moved</font></td></tr>
+            <tr><td><font color="gray40"><s>b</s></font></td><td><font color="gray40">moved</font></td></tr>
+            <tr><td colspan="2" bgcolor="gray90"><b>Stack: greet</b></td></tr>
+            <tr><td>what</td><td port="what">●</td></tr>
+            <tr><td>who</td><td port="who">●</td></tr>
+        </table>>];
+        h2a [label=<<table width="76" border="0" cellborder="1" cellspacing="0" cellpadding="4">
+            <tr><td bgcolor="lightyellow"><b>Heap</b></td></tr>
+            <tr><td port="start">"Hello"</td></tr>
+        </table>>];
+        h2b [label=<<table width="76" border="0" cellborder="1" cellspacing="0" cellpadding="4">
+            <tr><td bgcolor="lightyellow"><b>Heap</b></td></tr>
+            <tr><td port="start">"world"</td></tr>
+        </table>>];
+        f2:what -> h2a:start;
+        f2:who -> h2b:start;
+    }
+
+    subgraph cluster_l3 {
+        label=<<table border="0" cellpadding="0" cellspacing="0"><tr><td width="200" align="left"><b>L3</b></td></tr></table>>;
+        labeljust=l; style=dashed; color="gray60";
+        f3 [label=<<table width="80" border="0" cellborder="1" cellspacing="0" cellpadding="4">
+            <tr><td colspan="2" bgcolor="gray90"><b>Stack: main</b></td></tr>
+            <tr><td><font color="gray40"><s>a</s></font></td><td port="a"><font color="gray40">moved</font></td></tr>
+            <tr><td><font color="gray40"><s>b</s></font></td><td port="b"><font color="gray40">moved</font></td></tr>
+        </table>>];
+        h3a [label=<<table width="76" border="1" style="dashed" cellborder="0" cellspacing="0" cellpadding="4" color="gray40">
+            <tr><td><font color="gray40"><b>Heap (freed)</b></font></td></tr>
+            <tr><td><font color="gray40">—</font></td></tr>
+        </table>>];
+        h3b [label=<<table width="76" border="1" style="dashed" cellborder="0" cellspacing="0" cellpadding="4" color="gray40">
+            <tr><td><font color="gray40"><b>Heap (freed)</b></font></td></tr>
+            <tr><td><font color="gray40">—</font></td></tr>
+        </table>>];
+        f3:a -> h3a [style=invis];
+        f3:b -> h3b [style=invis];
+    }
+}

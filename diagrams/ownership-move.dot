@@ -1,0 +1,20 @@
+digraph ownership_move {
+    graph [rankdir=LR, bgcolor="white", fontname="Helvetica"];
+    node  [shape=plain, fontname="Helvetica", fontsize=11];
+    edge  [arrowsize=0.7];
+
+    subgraph cluster_l2 {
+        label=<<b>L2</b>>;
+        labeljust=l; style=dashed; color="gray60";
+        f2 [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+            <tr><td colspan="2" bgcolor="gray90"><b>Stack: main</b></td></tr>
+            <tr><td><font color="gray40"><s>x</s></font></td><td><font color="gray40">moved</font></td></tr>
+            <tr><td>y</td><td port="y">●</td></tr>
+        </table>>];
+        h2 [label=<<table border="0" cellborder="1" cellspacing="0" cellpadding="4">
+            <tr><td bgcolor="lightyellow"><b>Heap</b></td></tr>
+            <tr><td port="start">1</td></tr>
+        </table>>];
+        f2:y -> h2:start;
+    }
+}
